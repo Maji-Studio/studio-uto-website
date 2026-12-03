@@ -1,4 +1,5 @@
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
+import { mcpPlugin } from "@payloadcms/plugin-mcp";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { mkdirSync } from "fs";
@@ -34,12 +35,56 @@ export default buildConfig({
   i18n: { supportedLanguages: { de, en }, fallbackLanguage: "de" },
   collections: [Users, Media, Impressionen],
   globals: [SiteSettings, Information],
+  plugins: [
+    mcpPlugin({
+      collections: {
+        users: {
+          tools: {
+            count: false,
+            countVersions: false,
+            create: false,
+            delete: false,
+            duplicate: false,
+            find: false,
+            findDistinct: false,
+            findVersionByID: false,
+            findVersions: false,
+            getCollectionSchema: false,
+            getUploadInstructions: false,
+            restoreVersion: false,
+            update: false,
+          },
+        },
+        media: {
+          description:
+            "Image uploads and alt text used in the website's project impressions and Information page images and galleries.",
+        },
+        impressionen: {
+          description:
+            "Ordered projects with names, optional clients, and images with crop positions for the Impressionen page.",
+        },
+      },
+      globals: {
+        "site-settings": {
+          description:
+            "The website's name, search description, contact details, address, navigation, and credits shown on the Kontakt page.",
+        },
+        information: {
+          description:
+            "Studio information in anchored sections with text, facts, lists, links, and images for the Information page and homepage.",
+        },
+      },
+    }),
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: sqliteAdapter({
     client: { url: databaseUri },
     wal: true,
+    // The stdio MCP server sets this: the dev server owns schema pushes, and
+    // the push spinner would corrupt the MCP stream on stdout.
+    push: process.env.PAYLOAD_DB_PUSH !== "false",
     migrationDir: path.resolve(dirname, "migrations"),
   }),
   upload: {

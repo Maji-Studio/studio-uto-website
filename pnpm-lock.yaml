@@ -20,6 +20,9 @@ importers:
       '@payloadcms/next':
         specifier: 4.0.0-beta.5
         version: 4.0.0-beta.5(@types/react@19.3.0)(graphql@16.14.2)(monaco-editor@0.57.0)(next@16.4.2(@babel/core@7.29.7)(@types/node@24.12.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@payloadcms/plugin-mcp':
+        specifier: 4.0.0-beta.5
+        version: 4.0.0-beta.5(payload@4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3))
       '@payloadcms/richtext-lexical':
         specifier: 4.0.0-beta.5
         version: 4.0.0-beta.5(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.57.0)(payload@4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.33)
@@ -1562,6 +1565,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@modelcontextprotocol/core@2.3.1':
+    resolution: {integrity: sha512-laVmIhPGpWi7rG9q+0UigblRN0Hws/Yjlb6qLFtVqryXVLkc4h+yN8z731POD2LnAGQlFe7/tXhUm7Bi0YB91g==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.3.1':
+    resolution: {integrity: sha512-e59MfWuSssj6DoQ96JCTqdW1AXT5/XtnTl0WWd6MU1Ka434fFUGGosCLJbGNySDhHGvxQWoRWK137FXYFkYNWw==}
+    engines: {node: '>=20'}
+
   '@monaco-editor/loader@1.7.0':
     resolution: {integrity: sha512-gIwR1HrJrrx+vfyOhYmCZ0/JcWqG5kbfG7+d3f/C1LXk2EvzAbHSg3MQ5lO2sMlo9izoAZ04shohfKLVT6crVA==}
 
@@ -1691,6 +1702,12 @@ packages:
     peerDependencies:
       graphql: ^16.8.1
       next: '>=16.4.0 <17.0.0'
+      payload: 4.0.0-beta.5
+
+  '@payloadcms/plugin-mcp@4.0.0-beta.5':
+    resolution: {integrity: sha512-XE2+6qPaNLWBS9l++YYsV6wJHR9IRWtPehYQOfRA8Hy9yfZXO8D0XLgmU03NlzGAxRoBnN3cqFShvHFRO3GRnQ==}
+    hasBin: true
+    peerDependencies:
       payload: 4.0.0-beta.5
 
   '@payloadcms/richtext-lexical@4.0.0-beta.5':
@@ -5612,6 +5629,15 @@ snapshots:
   '@libsql/win32-x64-msvc@0.4.7':
     optional: true
 
+  '@modelcontextprotocol/core@2.3.1':
+    dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/server@2.3.1':
+    dependencies:
+      '@modelcontextprotocol/core': 2.3.1
+      zod: 4.6.7
+
   '@monaco-editor/loader@1.7.0':
     dependencies:
       state-local: 1.0.7
@@ -5811,6 +5837,12 @@ snapshots:
       - react-dom
       - supports-color
       - typescript
+
+  '@payloadcms/plugin-mcp@4.0.0-beta.5(payload@4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3))':
+    dependencies:
+      '@modelcontextprotocol/server': 2.3.1
+      payload: 4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3)
+      tsx: 4.23.15
 
   '@payloadcms/richtext-lexical@4.0.0-beta.5(@faceless-ui/modal@3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(monaco-editor@0.57.0)(payload@4.0.0-beta.5(graphql@16.14.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(yjs@13.6.33)':
     dependencies:

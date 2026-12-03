@@ -32,11 +32,18 @@ afterEach(() => {
 
 function database(filename: string, unknown = false) {
   const db = new DatabaseSync(filename);
-  const migration = readFileSync(
-    path.join(root, "src/migrations/20261029_161534_initial.ts"),
+  const migrationDir = path.join(root, "src/migrations");
+  const initial = readFileSync(
+    path.join(migrationDir, "20261029_161534_initial.ts"),
     "utf8",
   ).replaceAll("\\`", "`");
-  for (const match of migration.matchAll(/CREATE TABLE `[^`]+`[\s\S]*?;/g))
+  for (const match of initial.matchAll(/CREATE TABLE `[^`]+`[\s\S]*?;/g))
+    db.exec(match[0]);
+  const apiKeys = readFileSync(
+    path.join(migrationDir, "20261203_140058_mcp_api_keys.ts"),
+    "utf8",
+  ).replaceAll("\\`", "`");
+  for (const match of apiKeys.matchAll(/ALTER TABLE `users` ADD [^;]+;/g))
     db.exec(match[0]);
   db.exec(
     "INSERT INTO users (id, email, name) VALUES (1, 'private@example.org', 'Private Person')",

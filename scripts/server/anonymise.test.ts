@@ -22,6 +22,10 @@ const initial = readFileSync(
   path.join(migrationDir, "20261029_161534_initial.ts"),
   "utf8",
 ).replaceAll("\\`", "`");
+const apiKeys = readFileSync(
+  path.join(migrationDir, "20261203_140058_mcp_api_keys.ts"),
+  "utf8",
+).replaceAll("\\`", "`");
 const originalEmail = "private-person-with-unique-email@example.org";
 const databases: DatabaseSync[] = [];
 const directories: string[] = [];
@@ -34,12 +38,17 @@ function fixture(filename = ":memory:") {
   )) {
     db.exec(match[0]);
   }
+  for (const match of apiKeys.matchAll(/ALTER TABLE `users` ADD [^;]+;/g)) {
+    db.exec(match[0]);
+  }
   db.prepare(
     `INSERT INTO users
     (id, name, email, salt, hash, reset_password_token, reset_password_expiration,
-     reset_password_requested_at, login_attempts, lock_until)
+     reset_password_requested_at, login_attempts, lock_until, api_key,
+     api_key_last4, api_key_index)
     VALUES (7, 'Private Person', ?, 'secret-salt', 'secret-hash', 'reset-token',
-      '2027-01-01', '2026-10-29', 9, '2027-01-01')`,
+      '2027-01-01', '2026-10-29', 9, '2027-01-01', 'encrypted-key',
+      'abcd', 'secret-key-index')`,
   ).run(originalEmail);
   db.exec(`
     INSERT INTO users_roles (id, "order", parent_id, value) VALUES (1, 1, 7, 'admin');
@@ -90,6 +99,9 @@ describe("server anonymisation", () => {
       reset_password_requested_at: null,
       lock_until: null,
       login_attempts: 0,
+      api_key: null,
+      api_key_last4: null,
+      api_key_index: null,
     });
     for (const table of Object.keys(anonymisers).filter(
       (table) => table !== "users",
@@ -137,10 +149,10 @@ describe("server anonymisation", () => {
   it("rejects unclassified users columns before changing rows", () => {
     const db = fixture();
     db.exec(
-      "ALTER TABLE users ADD COLUMN api_key TEXT; ALTER TABLE users ADD COLUMN phone TEXT",
+      "ALTER TABLE users ADD COLUMN private_token TEXT; ALTER TABLE users ADD COLUMN phone TEXT",
     );
     expect(() => anonymise(db)).toThrow(
-      /users columns: api_key, phone.*classify.*scripts\/server\/anonymise\.ts/i,
+      /users columns: private_token, phone.*classify.*scripts\/server\/anonymise\.ts/i,
     );
     expect(db.prepare("SELECT email FROM users").get()?.email).toBe(
       originalEmail,

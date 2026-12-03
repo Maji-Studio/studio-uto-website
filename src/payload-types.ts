@@ -161,6 +161,9 @@ export interface User {
   } | null;
   updatedAt: string;
   createdAt: string;
+  apiKey?: string | null;
+  apiKeyLast4?: string | null;
+  apiKeyIndex?: string | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -284,9 +287,6 @@ export interface Impressionen {
   images?:
     | {
         image: number | Media;
-        /**
-         * Fokuspunkt beim Zuschneiden als CSS object-position, z. B. 50% 15%.
-         */
         objectPosition?: string | null;
         id?: string | null;
       }[]
@@ -413,6 +413,9 @@ export interface UsersSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  apiKey?: T;
+  apiKeyLast4?: T;
+  apiKeyIndex?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
@@ -662,9 +665,7 @@ export interface Information {
   id: number;
   sections?:
     | {
-        anchor: string;
         title: string;
-        navLabel?: string | null;
         blocks?:
           | {
               label?: string | null;
@@ -672,6 +673,7 @@ export interface Information {
                * Absätze durch eine Leerzeile trennen.
                */
               text?: string | null;
+              note?: string | null;
               pairs?:
                 | {
                     term: string;
@@ -695,10 +697,11 @@ export interface Information {
               figure?: (number | null) | Media;
               galleryName?: string | null;
               galleryImages?: (number | Media)[] | null;
-              note?: string | null;
               id?: string | null;
             }[]
           | null;
+        navLabel?: string | null;
+        anchor: string;
         id?: string | null;
       }[]
     | null;
@@ -771,14 +774,13 @@ export interface InformationSelect<T extends boolean = true> {
   sections?:
     | T
     | {
-        anchor?: T;
         title?: T;
-        navLabel?: T;
         blocks?:
           | T
           | {
               label?: T;
               text?: T;
+              note?: T;
               pairs?:
                 | T
                 | {
@@ -799,9 +801,10 @@ export interface InformationSelect<T extends boolean = true> {
               figure?: T;
               galleryName?: T;
               galleryImages?: T;
-              note?: T;
               id?: T;
             };
+        navLabel?: T;
+        anchor?: T;
         id?: T;
       };
   createdBy?: T;

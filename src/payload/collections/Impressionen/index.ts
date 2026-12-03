@@ -5,6 +5,8 @@ import {
   revalidateAfterChange,
   revalidateAfterDelete,
 } from "../../utilities/revalidate";
+import { parseFocalPoint } from "../../fields/FocalPoint/focalPoint";
+import { rowLabel } from "../../fields/RowLabel/config";
 
 export const Impressionen: CollectionConfig = {
   slug: "impressionen",
@@ -28,7 +30,9 @@ export const Impressionen: CollectionConfig = {
     {
       name: "images",
       label: "Bilder",
+      labels: { singular: "Bild", plural: "Bilder" },
       type: "array",
+      admin: { components: { RowLabel: rowLabel("image") } },
       fields: [
         {
           name: "image",
@@ -41,9 +45,15 @@ export const Impressionen: CollectionConfig = {
           name: "objectPosition",
           label: "Bildausschnitt",
           type: "text",
+          validate: (value: string | null | undefined) =>
+            !value?.trim() ||
+            parseFocalPoint(value) !== null ||
+            "Als Prozentwerte angeben, z. B. 50% 15%.",
           admin: {
-            description:
-              "Fokuspunkt beim Zuschneiden als CSS object-position, z. B. 50% 15%.",
+            components: {
+              Field:
+                "/payload/fields/FocalPoint/FocalPointField#FocalPointField",
+            },
           },
         },
       ],
