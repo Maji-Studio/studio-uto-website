@@ -14,6 +14,7 @@ import { Impressionen } from "./payload/collections/Impressionen";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Information } from "./payload/globals/Information";
 import { createEmailAdapter } from "./payload/email";
+import { mcp, mcpHttpGuard } from "./payload/mcp";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const databaseUri = process.env.DATABASE_URI || "file:./data/payload.db";
@@ -34,12 +35,16 @@ export default buildConfig({
   i18n: { supportedLanguages: { de, en }, fallbackLanguage: "de" },
   collections: [Users, Media, Impressionen],
   globals: [SiteSettings, Information],
+  plugins: [mcp, mcpHttpGuard()],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: sqliteAdapter({
     client: { url: databaseUri },
     wal: true,
+    // The stdio MCP server sets this: the dev server owns schema pushes, and
+    // the push spinner would corrupt the MCP stream on stdout.
+    push: process.env.PAYLOAD_DB_PUSH !== "false",
     migrationDir: path.resolve(dirname, "migrations"),
   }),
   upload: {

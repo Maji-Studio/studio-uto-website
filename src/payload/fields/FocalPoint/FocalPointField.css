@@ -1,0 +1,162 @@
+/* Payload v4 admin tokens; mirrors the built-in point field. */
+.field-type.focal-point {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacer-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.focal-point > legend {
+  float: left; /* lets the legend take part in the flex gap */
+  width: 100%;
+  margin: var(--spacer-1) 0 0;
+  padding: 0;
+  color: var(--field-color-label);
+  font-weight: var(--text-body-medium-bold-font-weight);
+  letter-spacing: var(--field-label-letter-spacing);
+}
+
+.focal-point__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacer-3);
+  align-items: flex-start;
+}
+
+.focal-point__surface {
+  position: relative;
+  flex: 1 1 280px;
+  overflow: hidden;
+  border-radius: var(--field-border-radius);
+  background: var(--field-color-upload-bg);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.focal-point__surface img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.focal-point__surface:focus-visible {
+  outline: 2px solid var(--accessibility-focus-color);
+  outline-offset: 2px;
+}
+
+.focal-point__marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgb(0 0 0 / 0.6),
+    inset 0 0 0 2px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.focal-point__marker::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.focal-point__marker[data-unset] {
+  opacity: 0.6;
+}
+
+.focal-point__previews {
+  display: flex;
+  gap: var(--spacer-2);
+}
+
+.focal-point__previews figure {
+  margin: 0;
+}
+
+.focal-point__previews img {
+  display: block;
+  height: 88px;
+  width: auto;
+  object-fit: cover;
+  border-radius: var(--field-border-radius);
+  background: var(--field-color-upload-bg);
+}
+
+.focal-point__previews figcaption {
+  margin-top: var(--spacer-1);
+  color: var(--field-color-description);
+  font-size: var(--text-body-small-font-size);
+}
+
+.focal-point__empty {
+  margin: 0;
+  color: var(--field-color-description);
+}
+
+.focal-point__inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacer-2) var(--spacer-3);
+}
+
+.focal-point__inputs label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacer-1);
+  color: var(--field-color-text);
+}
+
+.focal-point__inputs input {
+  width: 76px;
+  min-height: max(44px, var(--field-min-height-medium));
+  padding: 0 var(--field-padding-inline);
+  border: 1px solid var(--field-color-border);
+  border-radius: var(--field-border-radius);
+  background: var(--field-color-bg);
+  color: var(--field-color-text);
+  font: inherit;
+}
+
+.focal-point__inputs input:hover {
+  border-color: var(--field-color-border-hover);
+}
+
+.focal-point__inputs input:focus-visible {
+  border-color: var(--field-color-border-focus);
+  outline: 2px solid var(--accessibility-focus-color);
+  outline-offset: 1px;
+}
+
+.focal-point__reset {
+  min-height: max(44px, var(--field-min-height-medium));
+  padding: 0 var(--spacer-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--button-radius);
+  background: var(--color-bg-secondary);
+  color: var(--field-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.focal-point__reset:hover {
+  background: var(--color-bg-secondary-hover);
+}
+
+.focal-point__reset:focus-visible {
+  outline: 2px solid var(--accessibility-focus-color);
+  outline-offset: 2px;
+}

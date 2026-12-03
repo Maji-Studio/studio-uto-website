@@ -42,6 +42,31 @@ Images are uploaded to the `media` collection and stored in the repo-root `media
 
 Raster images are converted to WebP once at upload: the main file is at most 2560 px wide, with 480/768/1280/1920 px variants, without enlargement. The untouched original is kept as the source copy. SVG uploads stay unchanged. The site uses the stored file URLs directly, with no Next image optimization. A separate 400×300 thumbnail is for the admin UI.
 
+### Editing content over MCP
+
+Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
+
+**Locally,** the stdio server works on `data/payload.db` without a dev server. Add it under `mcpServers` in your `.mcp.json` (ignored by git):
+
+```json
+{
+  "mcpServers": {
+    "studio-uto-cms": {
+      "command": "node_modules/.bin/payload-mcp",
+      "env": {
+        "NODE_ENV": "development",
+        "PAYLOAD_MCP_OVERRIDE_ACCESS": "true",
+        "PAYLOAD_DB_PUSH": "false"
+      }
+    }
+  }
+}
+```
+
+It skips access checks, which Payload allows only in development and only over stdio: the HTTP endpoint refuses `?overrideAccess`. `PAYLOAD_DB_PUSH=false` leaves schema pushes to the dev server; the push spinner would otherwise corrupt the MCP stream.
+
+**Live,** open your user in `/admin`, choose "Neuen API-Schlüssel generieren", confirm and copy the key. Then add the server: `claude mcp add --transport http studio-uto-cms-live https://studio-uto.ch/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
+
 ## Email
 
 Payload sends all mail through the adapter in `src/payload/email.ts`, including password resets now and booking mails later (`payload.sendEmail`). Locally it goes over SMTP to Mailpit on port 1025. Nothing leaves your machine, and every mail lands in the inbox at http://localhost:8025. Production sends through Resend's HTTP API from an address on the site's domain.

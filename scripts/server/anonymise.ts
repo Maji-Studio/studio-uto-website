@@ -17,6 +17,9 @@ const userColumns = [
   "reset_password_requested_at",
   "lock_until",
   "login_attempts",
+  "api_key",
+  "api_key_last4",
+  "api_key_index",
 ];
 
 const unchangedUserColumns = ["id", "created_at", "updated_at"];
@@ -42,7 +45,8 @@ export const anonymisers: Readonly<
     email = 'user-' || id || '@example.invalid', name = 'User ' || id,
     salt = NULL, hash = NULL, reset_password_token = NULL,
     reset_password_expiration = NULL, reset_password_requested_at = NULL,
-    lock_until = NULL, login_attempts = 0`,
+    lock_until = NULL, login_attempts = 0,
+    api_key = NULL, api_key_last4 = NULL, api_key_index = NULL`,
         )
         .run().changes,
     ),

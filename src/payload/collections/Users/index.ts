@@ -12,6 +12,7 @@ import { ensureFirstUserIsAdmin } from "./hooks/ensureFirstUserIsAdmin";
 export const Users: CollectionConfig = {
   slug: "users",
   auth: {
+    useAPIKey: true,
     tokenExpiration: 172800,
     maxLoginAttempts: 10,
     forgotPassword: {
