@@ -5,7 +5,7 @@ import {
   revalidateAfterChange,
   revalidateAfterDelete,
 } from "../../utilities/revalidate";
-import { parseFocalPoint } from "../../fields/FocalPoint/focalPoint";
+import { isStoredFocalPoint } from "../../fields/FocalPoint/focalPoint";
 import { rowLabel } from "../../fields/RowLabel/config";
 
 export const Impressionen: CollectionConfig = {
@@ -46,8 +46,8 @@ export const Impressionen: CollectionConfig = {
           label: "Bildausschnitt",
           type: "text",
           validate: (value: string | null | undefined) =>
-            !value?.trim() ||
-            parseFocalPoint(value) !== null ||
+            !value ||
+            isStoredFocalPoint(value) ||
             "Als Prozentwerte angeben, z. B. 50% 15%.",
           admin: {
             components: {

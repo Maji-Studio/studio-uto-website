@@ -15,6 +15,7 @@ import {
   CENTER,
   type FocalPoint,
   formatFocalPoint,
+  isStoredFocalPoint,
   moveFocalPoint,
   parseFocalPoint,
 } from "./focalPoint";
@@ -82,20 +83,29 @@ const PREVIEWS = [
   { label: "1:1", ratio: "1 / 1" },
 ];
 
-export function FocalPointField({ field, path }: TextFieldClientProps) {
-  const { value, setValue, showError, disabled } = useField<string>({ path });
+export function FocalPointField({
+  field,
+  path: propPath,
+  readOnly,
+}: TextFieldClientProps) {
+  // The path prop goes stale when rows move; the hook resolves the live one.
+  const { value, setValue, showError, disabled, path } = useField<string>({
+    potentiallyStalePath: propPath,
+  });
+  const locked = disabled || Boolean(readOnly);
   const image = useSiblingImage(path, "image");
   const surface = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const descriptionId = useId();
 
-  const stored = parseFocalPoint(value);
-  const unreadable = Boolean(value?.trim()) && !stored;
-  const point = stored ?? CENTER;
+  const stored =
+    value && isStoredFocalPoint(value) ? parseFocalPoint(value) : null;
+  const unreadable = Boolean(value) && !stored;
+  const point = parseFocalPoint(value) ?? CENTER;
   const position = formatFocalPoint(point);
 
   const set = (next: FocalPoint | null) => {
-    if (disabled) return;
+    if (locked) return;
     setValue(next ? formatFocalPoint(next) : null);
   };
 
@@ -139,12 +149,12 @@ export function FocalPointField({ field, path }: TextFieldClientProps) {
               maxWidth: `min(480px, ${Math.round((340 * image.width) / image.height)}px)`,
             }}
             role="group"
-            tabIndex={disabled ? -1 : 0}
+            tabIndex={locked ? -1 : 0}
             aria-label={`Fokuspunkt ${point.x} % von links, ${point.y} % von oben`}
             aria-describedby={descriptionId}
             onKeyDown={onKeyDown}
             onPointerDown={(event) => {
-              if (disabled) return;
+              if (locked) return;
               dragging.current = true;
               event.currentTarget.setPointerCapture(event.pointerId);
               fromPointer(event);
@@ -192,7 +202,7 @@ export function FocalPointField({ field, path }: TextFieldClientProps) {
             max={100}
             inputMode="numeric"
             value={point.x}
-            disabled={disabled}
+            disabled={locked}
             onChange={(event) => setAxis("x", event.target.value)}
           />
           <span aria-hidden>%</span>
@@ -205,7 +215,7 @@ export function FocalPointField({ field, path }: TextFieldClientProps) {
             max={100}
             inputMode="numeric"
             value={point.y}
-            disabled={disabled}
+            disabled={locked}
             onChange={(event) => setAxis("y", event.target.value)}
           />
           <span aria-hidden>%</span>
@@ -214,7 +224,7 @@ export function FocalPointField({ field, path }: TextFieldClientProps) {
           <button
             type="button"
             className="focal-point__reset"
-            disabled={disabled}
+            disabled={locked}
             onClick={() => set(null)}
           >
             Mitte verwenden

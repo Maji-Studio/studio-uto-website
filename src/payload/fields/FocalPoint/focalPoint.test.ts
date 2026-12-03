@@ -1,5 +1,6 @@
 import {
   formatFocalPoint,
+  isStoredFocalPoint,
   moveFocalPoint,
   parseFocalPoint,
 } from "./focalPoint";
@@ -55,5 +56,26 @@ describe("moveFocalPoint", () => {
       y: 50,
     });
     expect(moveFocalPoint({ x: 10, y: 10 }, "Enter", 1)).toBeNull();
+  });
+});
+
+describe("isStoredFocalPoint", () => {
+  it("accepts the stored format", () => {
+    expect(isStoredFocalPoint("50% 15%")).toBe(true);
+    expect(isStoredFocalPoint("0% 100%")).toBe(true);
+    expect(isStoredFocalPoint("12.5% 7%")).toBe(true);
+  });
+
+  it("rejects what the picker would only read", () => {
+    for (const value of [
+      "center top",
+      "30%",
+      "-10% 40%",
+      "50% 140%",
+      "50%  15%",
+      "20px 10px",
+    ]) {
+      expect(isStoredFocalPoint(value)).toBe(false);
+    }
   });
 });

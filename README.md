@@ -44,10 +44,24 @@ Raster images are converted to WebP once at upload: the main file is at most 256
 
 ### Editing content over MCP
 
-Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools.
+Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
 
-- **Locally:** `.mcp.json` starts `studio-uto-cms` over stdio against `data/payload.db`. No dev server is needed. It skips access checks, which Payload allows only with `NODE_ENV=development`. It sets `PAYLOAD_DB_PUSH=false` because the dev server owns schema pushes.
-- **Live:** in `/admin`, open your user, tick "API-Schlüssel aktivieren" and save. Then add the server with the key as a header: `claude mcp add --transport http studio-uto-cms-live https://studio-uto.ch/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
+**Locally,** the stdio server works on `data/payload.db` without a dev server. Add it to your `.mcp.json` (ignored by git):
+
+```json
+"studio-uto-cms": {
+  "command": "node_modules/.bin/payload-mcp",
+  "env": {
+    "NODE_ENV": "development",
+    "PAYLOAD_MCP_OVERRIDE_ACCESS": "true",
+    "PAYLOAD_DB_PUSH": "false"
+  }
+}
+```
+
+It skips access checks, which Payload allows only in development and only over stdio: the HTTP endpoint refuses `?overrideAccess`. `PAYLOAD_DB_PUSH=false` leaves schema pushes to the dev server; the push spinner would otherwise corrupt the MCP stream.
+
+**Live,** open your user in `/admin`, choose "Neuen API-Schlüssel generieren", confirm and copy the key. Then add the server: `claude mcp add --transport http studio-uto-cms-live https://studio-uto.ch/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
 
 ## Email
 

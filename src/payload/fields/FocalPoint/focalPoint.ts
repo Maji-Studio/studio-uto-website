@@ -69,3 +69,11 @@ export function moveFocalPoint(
       return null;
   }
 }
+
+const STORED = /^(\d{1,3}(?:\.\d+)?)% (\d{1,3}(?:\.\d+)?)%$/;
+
+/** What the website stores and reads: two percentages from 0 to 100, "X% Y%". */
+export function isStoredFocalPoint(value: string): boolean {
+  const match = STORED.exec(value);
+  return Boolean(match) && match!.slice(1).every((part) => Number(part) <= 100);
+}
