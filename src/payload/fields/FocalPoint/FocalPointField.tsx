@@ -78,6 +78,41 @@ function useSiblingImage(path: string, sibling: string): MediaPreview | null {
   return id && fetched?.id === id ? fetched.preview : null;
 }
 
+/** A percentage field that may be empty while the editor types a new value. */
+function AxisInput({
+  label,
+  value,
+  disabled,
+  onCommit,
+}: {
+  label: string;
+  value: number;
+  disabled: boolean;
+  onCommit: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label>
+      <span>{label}</span>
+      <input
+        type="number"
+        min={0}
+        max={100}
+        inputMode="numeric"
+        value={draft ?? value}
+        disabled={disabled}
+        onChange={(event) => {
+          const raw = event.target.value;
+          setDraft(raw);
+          if (raw !== "" && Number.isFinite(Number(raw))) onCommit(Number(raw));
+        }}
+        onBlur={() => setDraft(null)}
+      />
+      <span aria-hidden>%</span>
+    </label>
+  );
+}
+
 const PREVIEWS = [
   { label: "3:2", ratio: "3 / 2" },
   { label: "1:1", ratio: "1 / 1" },
@@ -123,12 +158,6 @@ export function FocalPointField({
     if (!next) return;
     event.preventDefault();
     set(next);
-  };
-
-  const setAxis = (axis: "x" | "y", raw: string) => {
-    if (raw === "") return;
-    const number = Number(raw);
-    if (Number.isFinite(number)) set({ ...point, [axis]: number });
   };
 
   const label =
@@ -194,32 +223,18 @@ export function FocalPointField({
       )}
 
       <div className="focal-point__inputs">
-        <label>
-          <span>Von links</span>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            inputMode="numeric"
-            value={point.x}
-            disabled={locked}
-            onChange={(event) => setAxis("x", event.target.value)}
-          />
-          <span aria-hidden>%</span>
-        </label>
-        <label>
-          <span>Von oben</span>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            inputMode="numeric"
-            value={point.y}
-            disabled={locked}
-            onChange={(event) => setAxis("y", event.target.value)}
-          />
-          <span aria-hidden>%</span>
-        </label>
+        <AxisInput
+          label="Von links"
+          value={point.x}
+          disabled={locked}
+          onCommit={(x) => set({ ...point, x })}
+        />
+        <AxisInput
+          label="Von oben"
+          value={point.y}
+          disabled={locked}
+          onCommit={(y) => set({ ...point, y })}
+        />
         {stored || unreadable ? (
           <button
             type="button"

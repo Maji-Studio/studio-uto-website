@@ -46,15 +46,19 @@ Raster images are converted to WebP once at upload: the main file is at most 256
 
 Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
 
-**Locally,** the stdio server works on `data/payload.db` without a dev server. Add it to your `.mcp.json` (ignored by git):
+**Locally,** the stdio server works on `data/payload.db` without a dev server. Add it under `mcpServers` in your `.mcp.json` (ignored by git):
 
 ```json
-"studio-uto-cms": {
-  "command": "node_modules/.bin/payload-mcp",
-  "env": {
-    "NODE_ENV": "development",
-    "PAYLOAD_MCP_OVERRIDE_ACCESS": "true",
-    "PAYLOAD_DB_PUSH": "false"
+{
+  "mcpServers": {
+    "studio-uto-cms": {
+      "command": "node_modules/.bin/payload-mcp",
+      "env": {
+        "NODE_ENV": "development",
+        "PAYLOAD_MCP_OVERRIDE_ACCESS": "true",
+        "PAYLOAD_DB_PUSH": "false"
+      }
+    }
   }
 }
 ```
