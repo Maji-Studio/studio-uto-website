@@ -65,7 +65,7 @@ Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read a
 
 It skips access checks, which Payload allows only in development and only over stdio: the HTTP endpoint refuses `?overrideAccess`. `PAYLOAD_DB_PUSH=false` leaves schema pushes to the dev server; the push spinner would otherwise corrupt the MCP stream.
 
-**Live,** open your user in `/admin`, choose "Neuen API-Schlüssel generieren", confirm and copy the key. Then add the server: `claude mcp add --transport http studio-uto-cms-live https://studio-uto.ch/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
+**Live,** open your user in `/admin`, choose "Neuen API-Schlüssel generieren", confirm and copy the key. Then add the server: `claude mcp add --transport http studio-uto-cms-live https://studiouto.maji.studio/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
 
 ## Email
 
