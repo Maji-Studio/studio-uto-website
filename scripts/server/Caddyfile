@@ -13,12 +13,14 @@
 	redir @legacy_agb https://__DOMAIN__/agb-studio-uto.pdf permanent
 	@legacy_search path /search /search/
 	redir @legacy_search https://__DOMAIN__/ permanent
-	# Equipment catalogue: /equipment/katalog, /equipment/alles (?590a932c_page=N)
-	# and 13 category pages. No equipment page yet, so send visitors to the
-	# included equipment and keep it temporary (302). When an equipment page
-	# ships, point this at it and make it permanent.
-	@legacy_equipment path /equipment /equipment/*
-	redir @legacy_equipment https://__DOMAIN__/information/#daten
+	# Equipment: /equipment/alles (?590a932c_page=N) and 13 category pages. The
+	# new catalogue has no per-category links, so all of them go to it. Keep its
+	# own page and the static catalogue file it embeds.
+	@legacy_equipment {
+		path /equipment /equipment/*
+		not path /equipment/katalog/ /equipment/studio-uto-katalog.html
+	}
+	redir @legacy_equipment https://__DOMAIN__/equipment/katalog/ permanent
 }
 __DOMAIN__ {
 	__TLS_DIRECTIVE__

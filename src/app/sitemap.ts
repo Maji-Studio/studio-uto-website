@@ -7,6 +7,7 @@ const PAGES = [
   { path: "/", priority: 1 },
   { path: "/information/", priority: 0.9 },
   { path: "/kontakt/", priority: 0.8 },
+  { path: "/equipment/katalog/", priority: 0.8 },
   { path: "/impressionen/", priority: 0.6 },
   { path: "/studio-3d/", priority: 0.5 },
 ];

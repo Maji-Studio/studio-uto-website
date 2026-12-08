@@ -104,13 +104,13 @@ Caddy returns 404 for `/admin/create-first-user*` and `/api/users/first-register
 
 ### Switching studio-uto.ch from Webflow
 
-Canonical URLs, Open Graph tags, `sitemap.xml` and `robots.txt` build on `NEXT_PUBLIC_SERVER_URL`. Next bakes it in at build time. The redirects for the old Webflow URLs (`/agb`, `/search`, `/kontakt`, `/equipment/*`) live in `scripts/server/Caddyfile`, so every old link reaches its new page in one hop from both `www.` and the apex.
+Canonical URLs, Open Graph tags, `sitemap.xml` and `robots.txt` build on `NEXT_PUBLIC_SERVER_URL`. Next bakes it in at build time. The redirects for the old Webflow URLs (`/agb`, `/search`, `/kontakt`, `/equipment/<category>`) live in `scripts/server/Caddyfile`, so every old link reaches its new page in one hop from both `www.` and the apex.
 
 1. A day before, lower the TTL of the `studio-uto.ch` A record and the `www` CNAME (DNS at dnh.net).
 2. Set `NEXT_PUBLIC_SERVER_URL=https://studio-uto.ch` in the 1Password item `studio-uto-website env production` and in the server's `shared/.env`. A production build without it fails.
 3. Prepare the server while Webflow still serves the domain: run `DOMAIN=studio-uto.ch scripts/server/provision.sh root@<host>`, then deploy again so the build picks up the new URL. From here on the server stops answering on `studiouto.maji.studio`, so re-add MCP clients with `https://studio-uto.ch/api/mcp/`.
 4. Change only these records: `studio-uto.ch` A `198.202.211.1` (Webflow) → the VPS, and `www` CNAME `cdn.webflow.com` → an A record for the VPS. Leave MX (`smtp.google.com`) and the SPF TXT record alone, or mail to the domain stops. Caddy fetches the certificates as soon as the names resolve to the VPS.
-5. Check: `curl -sI https://www.studio-uto.ch/equipment/kameras` returns a 302 to `/information/#daten`, and `/agb` returns a 301 to the PDF. `https://studio-uto.ch/sitemap.xml` should list `https://studio-uto.ch/...` URLs.
+5. Check: `curl -sI https://www.studio-uto.ch/equipment/kameras` returns a 301 to `/equipment/katalog/`, and `/agb` returns a 301 to the PDF. `https://studio-uto.ch/sitemap.xml` should list `https://studio-uto.ch/...` URLs.
 6. In Google Search Console, add the `studio-uto.ch` domain property and submit `https://studio-uto.ch/sitemap.xml`. Cancel the Webflow site only after that.
 
 `pnpm db:pull` copies production to `data/payload.db` and `media/` for debugging. Set `STUDIO_UTO_SSH=uto@<host>` or pass the target. The server replaces personal data before the copy leaves it, and every local user can log in with the password `uto-local`. Your previous local files go to `data/before-pull/`. A new table or users column stops the pull until it is classified in `scripts/server/anonymise.ts`.
