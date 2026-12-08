@@ -37,3 +37,8 @@ it("disables the wildcard Workspace hint", () => {
   vi.stubEnv("AUTH_GOOGLE_WORKSPACE_DOMAIN", " * ");
   expect(getGoogleLoginConfig()).toBeNull();
 });
+
+it("disables sign-in on previews with inherited Google credentials", () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  expect(getGoogleLoginConfig()).toBeNull();
+});

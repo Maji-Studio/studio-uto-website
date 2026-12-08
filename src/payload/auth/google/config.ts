@@ -4,6 +4,7 @@ export function getGoogleLoginConfig() {
   // Read through a variable so this is the running server's URL and not a value
   // Next inlined at build time.
   const env = process.env;
+  if (env.VERCEL_ENV === "preview") return null;
   const clientId = env.GOOGLE_CLIENT_ID?.trim();
   const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim();
   const domain = env.AUTH_GOOGLE_WORKSPACE_DOMAIN?.trim().toLowerCase();
