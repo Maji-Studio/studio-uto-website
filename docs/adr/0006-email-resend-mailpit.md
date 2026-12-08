@@ -1,6 +1,6 @@
 # 6. Email through Resend, Mailpit locally
 
-Status: Accepted. Builds on [ADR 0004](0004-vps-sqlite-local-media.md) and [ADR 0005](0005-server-operations.md).
+Status: Superseded for production delivery by [ADR 0007](0007-email-google-workspace-relay.md). Mailpit locally still applies. Builds on [ADR 0004](0004-vps-sqlite-local-media.md) and [ADR 0005](0005-server-operations.md).
 
 Date: 2026-10-30
 
