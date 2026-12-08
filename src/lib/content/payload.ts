@@ -4,6 +4,10 @@ import type {
   Media,
   SiteSetting,
 } from "@/payload-types";
+import {
+  equipmentCatalogDocumentHref,
+  equipmentCatalogHref,
+} from "@/lib/routes";
 import type {
   ContentImage,
   Impression,
@@ -73,7 +77,12 @@ export function toSiteSettings(global: SiteSetting): SiteSettings {
       street: global.address.street,
       city: global.address.city,
     },
-    primaryNav: toNav(global.primaryNav),
+    primaryNav: toNav(global.primaryNav).map((item) =>
+      item.href === equipmentCatalogDocumentHref ||
+      (item.label === "Equipment" && item.href === "#")
+        ? { label: item.label, href: equipmentCatalogHref }
+        : item,
+    ),
     socials: toNav(global.socials),
     beteiligte: (global.beteiligte ?? []).map(({ name, url }) => ({
       name,

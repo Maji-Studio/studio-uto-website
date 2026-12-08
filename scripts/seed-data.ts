@@ -1,4 +1,6 @@
 // Snapshot of the current German site content; no Astro runtime imports.
+import { equipmentCatalogHref } from "../src/lib/routes";
+
 export const siteSettings = {
   name: "Studio Uto",
   description:
@@ -28,7 +30,7 @@ export const siteSettings = {
     },
     {
       label: "Equipment",
-      href: "#",
+      href: equipmentCatalogHref,
     },
     {
       label: "Kontakt",

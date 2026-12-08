@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Uto — Verleihkatalog</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --ink:#000000; --grey:#6E6E6E; --grey-light:#F0F0F0; --line-soft:#D9D9D9;
+    /* Match --font-sans in src/styles/global.css for this standalone document. */
+    --font-sans:"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; font-family:var(--font-sans); font-weight:400; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.5;}
+  h1,h2,h3,.disp{font-family:inherit; font-weight:inherit; margin:0; letter-spacing:-0.01em;}
+  button,input,select,textarea{font-family:inherit; font-weight:inherit;}
+  .mono{font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1;}
+  a{color:inherit;}
+  ::selection{background:var(--ink); color:#fff;}
+  :focus-visible{outline:1px solid var(--ink); outline-offset:2px;}
+
+  .topbar{position:sticky; top:0; z-index:40; background:#fff; border-bottom:1px solid var(--ink);}
+  .topbar-inner{display:flex; align-items:center; gap:16px; padding:16px 24px; max-width:1180px; margin:0 auto; box-sizing:border-box;}
+  .topbar-spacer{flex:1;}
+  .list-btn{display:flex; align-items:center; gap:8px; background:var(--ink); border:1px solid var(--ink); color:#fff; padding:8px 14px; border-radius:0; cursor:pointer; font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; transition:background .15s, color .15s;}
+  .list-btn:hover{background:#fff; color:var(--ink);}
+  .list-btn .count{background:#fff; color:var(--ink); padding:1px 7px; min-width:18px; text-align:center;}
+  .list-btn:hover .count{background:var(--ink); color:#fff;}
+
+  .layout{display:flex; max-width:1180px; margin:0 auto; align-items:flex-start;}
+  .sidebar{width:220px; flex-shrink:0; position:sticky; top:65px; max-height:calc(100vh - 65px); overflow-y:auto; padding:20px 16px 20px 0;}
+  .sidebar::-webkit-scrollbar{width:6px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--line-soft);}
+  .side-link{display:flex; justify-content:space-between; gap:8px; padding:7px 10px; cursor:pointer; color:var(--ink); font-size:13px; text-decoration:none;}
+  .side-link:hover{background:var(--grey-light);}
+  .side-link.active{color:#fff; background:var(--ink);}
+  .side-link .n{color:var(--ink); font-size:11px;}
+  .side-link.active .n{color:#fff;}
+
+  .content-col{flex:1; min-width:0;}
+  .content-header{position:sticky; top:65px; z-index:20; background:#fff; padding:20px 24px 16px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;}
+  .content-header::after{content:""; position:absolute; left:24px; right:24px; bottom:0; border-bottom:1px solid var(--ink);}
+  .content-header .search-wrap{position:relative; flex:1; max-width:420px; min-width:200px;}
+  .content-header input{width:100%; background:#fff; border:1px solid var(--ink); color:var(--ink); padding:10px 14px 10px 38px; border-radius:0; font-size:14px;}
+  .content-header input::placeholder{color:var(--grey);}
+  .content-header svg{position:absolute; left:12px; top:50%; transform:translateY(-50%);}
+  .price-note{font-size:11.5px; color:var(--ink); white-space:nowrap;}
+
+  #content{padding:20px 24px 80px;}
+  .group{margin-bottom:48px; scroll-margin-top:150px;}
+  .group-head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; padding:0; margin-bottom:16px;}
+  .group-head h2{font-size:19px; text-transform:uppercase; letter-spacing:.01em;}
+
+  .subcat{margin-bottom:22px;}
+  .subcat-title{font-size:13.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink); margin-bottom:6px; padding-left:2px;}
+  .rows{border-top:1px solid var(--line-soft);}
+  .row{display:flex; align-items:center; gap:14px; padding:9px 0; border-bottom:1px solid var(--line-soft);}
+  .row .name{flex:1; min-width:0; font-size:13.5px;}
+  .row .note{color:var(--grey); font-size:11.5px; margin-top:1px;}
+  .row .price{font-size:13px; color:var(--ink); min-width:92px; text-align:right;}
+  .no-results{color:var(--grey); padding:40px 8px; font-size:14px;}
+
+  .qty-step{display:flex; align-items:center; flex-shrink:0; border:1px solid var(--ink);}
+  .qty-btn{width:24px; height:26px; border:none; background:#fff; color:var(--ink); cursor:pointer; font-size:15px; line-height:1; padding:0;}
+  .qty-btn:hover{background:var(--ink); color:#fff;}
+  .qty-input{width:32px; height:26px; border:none; border-left:1px solid var(--ink); border-right:1px solid var(--ink); text-align:center; font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1; font-size:13px; color:var(--ink); background:#fff; -moz-appearance:textfield;}
+  .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:49; opacity:0; pointer-events:none; transition:opacity .2s;}
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{position:fixed; top:0; right:0; height:100%; width:480px; max-width:92vw; background:#fff; border-left:1px solid var(--ink); z-index:50; display:flex; flex-direction:column; transform:translateX(100%); transition:transform .25s ease;}
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:20px; border-bottom:1px solid var(--ink); display:flex; justify-content:space-between; align-items:center;}
+  .drawer-head h3{font-size:15px; text-transform:uppercase;}
+  .drawer-close{background:none; border:none; color:var(--ink); font-size:22px; cursor:pointer; line-height:1; padding:2px 6px;}
+  .drawer-close:hover{background:var(--grey-light);}
+  .drawer-head-actions{display:flex; align-items:center; gap:14px;}
+  .clear-link{background:none; border:none; color:var(--grey); font-size:11px; text-transform:uppercase; letter-spacing:.05em; cursor:pointer; padding:2px 0; text-decoration:underline;}
+  .clear-link:hover{color:var(--ink);}
+  .clear-link:disabled{opacity:.35; cursor:not-allowed; text-decoration:none;}
+  .drawer-section-title{padding:16px 20px 0;}
+  .trip-fields{padding:10px 20px 16px; border-bottom:1px solid var(--ink); display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .trip-field{display:flex; flex-direction:column; gap:5px;}
+  .trip-field-days{width:88px;}
+  .trip-field-full{grid-column:1 / -1;}
+  .trip-field label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--grey);}
+  .trip-field input{height:34px; box-sizing:border-box; border:1px solid var(--ink); padding:7px 8px; font-size:13px; color:var(--ink); background:#fff; border-radius:0; width:100%;}
+  .trip-field input.field-invalid{border-width:2px; padding:6px 7px;}
+  .field-error{font-size:10.5px; color:var(--ink); margin-top:4px; display:none;}
+  .field-error.show{display:block;}
+  .field-hint{font-size:10.5px; color:var(--grey); margin-top:2px; display:none; line-height:1.4;}
+  .field-hint.show{display:block;}
+  .mailto-hint{font-size:11px; color:var(--grey); text-align:left; margin-top:6px; margin-bottom:-4px; line-height:1.5;}
+  .copy-btn.is-disabled, .copy-btn:disabled, .copy-btn-secondary:disabled{opacity:.35; cursor:not-allowed; pointer-events:none;}
+  .trip-field input[type="number"]{-moz-appearance:textfield;}
+  .trip-field input::-webkit-outer-spin-button, .trip-field input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .drawer-scroll{flex:1; overflow-y:auto; overscroll-behavior:contain;}
+  .drawer-body{padding:4px 20px 24px;}
+  .d-group-label{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); margin-top:36px; margin-bottom:6px;}
+  .d-row{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line-soft);}
+  .d-row:last-of-type{border-bottom:none;}
+  .d-row .d-name{flex:1; font-size:13px;}
+  .qty{display:flex; align-items:center; gap:0; border:1px solid var(--ink);}
+  .qty button{width:22px; height:22px; border:none; background:#fff; color:var(--ink); cursor:pointer; font-size:13px;}
+  .qty button:hover{background:var(--ink); color:#fff;}
+  .qty span{min-width:20px; height:22px; line-height:22px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1; border-left:1px solid var(--ink); border-right:1px solid var(--ink);}
+  .d-price{font-size:13px; min-width:60px; text-align:right;}
+  .drawer-empty{color:var(--grey); font-size:13px; padding:24px 0;}
+  .drawer-foot{padding:18px 20px; border-top:1px solid var(--ink);}
+  .total-row{display:flex; justify-content:space-between; font-size:13px; margin-bottom:14px;}
+  .total-row .t-val{color:var(--ink); font-size:16px;}
+  .total-row.sub{font-size:12px; color:var(--grey); margin-bottom:6px;}
+  .total-row.sub .mono{color:var(--grey);}
+  .copy-btn{display:block; width:100%; padding:11px; background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:0; letter-spacing:.05em; text-transform:uppercase; font-size:12px; line-height:18px; cursor:pointer; text-align:center; text-decoration:none; box-sizing:border-box; transition:background .15s, color .15s;}
+  #copyBtn{margin-top:8px;}
+  .copy-btn:hover{background:#fff; color:var(--ink);}
+  .copy-btn-secondary{width:100%; padding:11px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:0; letter-spacing:.05em; text-transform:uppercase; font-size:12px; line-height:18px; cursor:pointer; margin-top:8px; box-sizing:border-box; transition:background .15s, color .15s;}
+  .copy-btn-secondary:hover{background:var(--ink); color:#fff;}
+  .copy-note{font-size:11px; color:var(--grey); margin-top:10px; line-height:1.5;}
+
+  footer{border-top:1px solid var(--ink); padding:28px 24px 24px; max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; color:var(--grey); font-size:12px;}
+  footer .f-brand{color:var(--ink);}
+
+  .source-bar{border-top:1px solid var(--line-soft); padding:16px 24px 40px; max-width:1180px; margin:0 auto;}
+  .source-badge{font-size:11.5px; color:var(--grey); display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-start;}
+  .source-badge .dot{width:7px; height:7px; border-radius:50%; background:var(--grey); flex-shrink:0;}
+  .source-badge.live .dot{background:#1E8E3E;}
+  .source-badge.stale .dot{background:var(--ink);}
+  .source-badge button{background:none; border:1px solid var(--ink); color:var(--ink); font-size:11px; padding:3px 9px; border-radius:0; cursor:pointer; text-transform:uppercase; letter-spacing:.04em;}
+  .source-badge button:hover{background:var(--ink); color:#fff;}
+
+  @media (max-width:860px){
+    .sidebar{display:none;}
+    .content-header{padding:16px 18px 14px; flex-direction:column; align-items:stretch;}
+    .content-header::after{left:18px; right:18px;}
+    .content-header .search-wrap{max-width:none;}
+    .price-note{margin-top:8px;}
+    #content{padding:16px 18px 60px;}
+  }
+
+  @media (max-width:480px){
+    .qty-step{flex-wrap:wrap; width:36px; border:1px solid var(--ink); align-content:flex-start;}
+    .qty-step .qty-input{order:-1; width:100%; height:24px; border:none; border-bottom:1px solid var(--ink);}
+    .qty-step .qty-btn{width:50%; height:20px; order:1;}
+    .qty-step .qty-btn:first-of-type{border-right:1px solid var(--ink);}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-spacer"></div>
+    <button class="list-btn" id="openDrawer">Meine Liste <span class="count mono" id="cartCount">0</span></button>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div id="sideLinks"></div>
+  </nav>
+  <main class="content-col">
+    <div class="content-header">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Material suchen — z.B. „Aputure“, „PL“, „C-Stand“…">
+      </div>
+      <div class="price-note">Alle Preise pro Tag, in CHF.</div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+
+<footer>
+  <div>Daten aus studio-uto.ch/equipment/alles, Stand dieses Prototyps. Dies ist ein Struktur-Prototyp, keine Live-Verfügbarkeitsprüfung — Bestand bitte weiterhin gegenprüfen.</div>
+  <div class="f-brand">Ansich GmbH · Flüelastrasse 16 · 8048 Zürich</div>
+</footer>
+
+<div class="source-bar">
+  <div id="sourceBadge" class="source-badge"></div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Meine Liste</h3>
+    <div class="drawer-head-actions">
+      <button class="clear-link" id="clearCartBtn">Liste löschen</button>
+      <button class="drawer-close" id="closeDrawer">×</button>
+    </div>
+  </div>
+  <div class="drawer-scroll">
+    <div class="subcat-title drawer-section-title">Projektinfos</div>
+    <div class="trip-fields">
+      <div class="trip-field trip-field-full">
+        <label for="projectTitle">Projekttitel</label>
+        <input type="text" id="projectTitle" placeholder="z.B. Sommer Shooting 2026">
+        <div class="field-error" id="projectTitleError"></div>
+      </div>
+      <div class="trip-field">
+        <label for="pickupDate">Abholung</label>
+        <input type="date" id="pickupDate">
+        <div class="field-error" id="pickupDateError"></div>
+      </div>
+      <div class="trip-field">
+        <label for="returnDate">Rückgabe</label>
+        <input type="date" id="returnDate">
+        <div class="field-error" id="returnDateError"></div>
+      </div>
+      <div class="trip-field trip-field-days">
+        <label for="drehtageInput">Drehtage</label>
+        <input type="number" id="drehtageInput" min="1" step="1" value="1" inputmode="numeric">
+        <div class="field-error" id="drehtageInputError"></div>
+      </div>
+      <div class="field-hint trip-field-full" id="drehtageInputHint">Bitte Angaben prüfen: Der Zeitraum zwischen Abholung und Rückgabe ist deutlich länger als die angegebenen Drehtage.</div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <div class="total-row sub" id="subtotalRow"><span>Zwischensumme</span><span class="mono" id="subtotalVal">CHF 0.00</span></div>
+      <div class="total-row sub" id="discountRow"><span id="discountLabel">Rabatt</span><span class="mono" id="discountVal">−0%</span></div>
+      <div class="total-row"><span id="totalLabel">Geschätzt · 1 Tag</span><span class="t-val mono" id="totalVal">CHF 0.00</span></div>
+      <a class="copy-btn" id="mailtoBtn" href="#">Per E-Mail senden</a>
+      <div class="field-hint mailto-hint" id="mailtoHint">Erforderlich für E-Mail-Versand: Projekttitel, Abholung, Rückgabe, Drehtage</div>
+      <button class="copy-btn" id="copyBtn">Liste kopieren</button>
+      <button class="copy-btn-secondary" id="copyItemsBtn">Nur Artikelliste kopieren (ohne Preise)</button>
+      <div class="copy-note">"Per E-Mail senden" öffnet dein E-Mail-Programm mit vorausgefülltem Text an contact@studio-uto.ch. "Liste kopieren" kopiert stattdessen eine Zusammenfassung in die Zwischenablage — zum Einfügen in eine eigene E-Mail. Mengenrabatt ab 2 Drehtagen automatisch inbegriffen.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- data: [name, price(CHF/day), category, subcategory, note] ----------
+// Snapshot pulled from studio-uto.ch/equipment/alles (all 9 pages), unchanged names & prices.
+// Used as a fallback if no live Google Sheet is configured, or if the fetch fails.
+const ITEMS_FALLBACK = [
+["15mm Rods 12cm",4.00,"Kamera-Zubehör","","Smallrig"],
+["15mm Rods 30cm",5.00,"Kamera-Zubehör","","Smallrig"],
+["A-Clamp",1.00,"Befestigungsmaterial","",""],
+["Adapterzapfen",3.00,"Befestigungsmaterial","","Junior → Baby"],
+["Alurohr 1.5m",3.00,"Bühne","","Stairville Alurohr 50mm, Paar"],
+["Alurohr 2m",4.00,"Bühne","","Stairville Alurohr 50mm, Paar"],
+["Alurohr 3m",6.00,"Bühne","","Stairville Alurohr 50mm, Paar"],
+["Amaran 200x S",35.00,"Licht","",""],
+["Amaran 300c",40.00,"Licht","",""],
+["Amaran F22",65.00,"Licht","","2x2 foot flex light"],
+["Amaran Octa Dome 60",10.00,"Lichtformer","",""],
+["Amaran Ray 120c",25.00,"Licht","",""],
+["Amaran Ray 660c",45.00,"Licht","",""],
+["Apple Box Kit",3.00,"Bühne","","je 2x (Full, Half, 1/4, 1/8)"],
+["Aputure 2-Bay Battery Power Station (V-Mount)",20.00,"Akkus","",""],
+["Aputure Accent B7c",10.00,"Licht","",""],
+["Aputure Barndoors for F10",4.00,"Lichtformer","",""],
+["Aputure F2 Barndoors",4.00,"Lichtformer","",""],
+["Aputure Fresnel 2x",8.00,"Lichtformer","",""],
+["Aputure Fresnel CF12",40.00,"Lichtformer","",""],
+["Aputure Fresnel F10",12.00,"Lichtformer","",""],
+["Aputure Infinibar PB12",55.00,"Licht","","4FT"],
+["Aputure INFINIBAR PB12 Softbox",8.00,"Lichtformer","",""],
+["Aputure Infinibar PB6 4 Light Kit",100.00,"Licht","","2FT"],
+["Aputure Infinibar PB6 single",30.00,"Licht","","2FT"],
+["Aputure Lantern 60cm",10.00,"Lichtformer","",""],
+["Aputure Lantern 90cm",12.00,"Lichtformer","",""],
+["Aputure Lantern F22",12.00,"Lichtformer","","für Amaran F22"],
+["Aputure LightDome 150",30.00,"Lichtformer","",""],
+["Aputure LightDome II oder III",15.00,"Lichtformer","",""],
+["Aputure LightDome Mini II",10.00,"Lichtformer","",""],
+["Aputure LS 300D II",70.00,"Licht","",""],
+["Aputure LS 300x",70.00,"Licht","","V-Mount Kit"],
+["Aputure LS 600D Pro",120.00,"Licht","",""],
+["Aputure LS 600D Verlängerungskabel",10.00,"Licht","",""],
+["Aputure LS 60x Bi-Color",35.00,"Licht","",""],
+["Aputure MC",10.00,"Licht","",""],
+["Aputure MC 4 Light Kit",40.00,"Licht","",""],
+["Aputure MC Pro",15.00,"Licht","",""],
+["Aputure MT Pro",15.00,"Licht","","1 foot tube light"],
+["Aputure Nova P600c",195.00,"Licht","",""],
+["Aputure Snap Bag for Nova P600c",20.00,"Lichtformer","","für Aputure Nova P600c"],
+["Aputure Spot Light",25.00,"Lichtformer","","26° Linse"],
+["Aputure Spotlight Se",25.00,"Lichtformer","","inkl. 19° & 36° Linse"],
+["Aputure Storm 1200X",200.00,"Licht","",""],
+["Aputure Storm 1200x Reflector Kit",15.00,"Lichtformer","",""],
+["Aputure USB-C DMX Adapter",5.00,"Lichtzubehör","",""],
+["Atomos Ninja V – Kit",60.00,"Monitoring","","mit SDI Adapter & 2x NPF"],
+["Auffahrrampen",15.00,"Bühne","","max. 500kg"],
+["Baseplate (Bright Tangerine 15mm left field QR)",20.00,"Kamera-Zubehör","","diverse Adapterplatten verfügbar"],
+["Bespannung 20x20: 1/2 Grid Cloth",30.00,"Bespannungen","","CineGearFactory CGF-LA-BOF3032-2020"],
+["Bespannung 20x20: Ultrabounce / Black",30.00,"Bespannungen","","CineGearFactory CGF-LA-UB/B-2020"],
+["Bespannung 6x6: 1/2 Grid",10.00,"Bespannungen","","Chimera 5802"],
+["Bespannung 6x6: 1/4 Silent Grid Cloth",10.00,"Bespannungen","","Matthews 319149"],
+["Bespannung 6x6: China Silk",10.00,"Bespannungen","","Matthews 309605"],
+["Bespannung 6x6: Ultrabounce / Black",10.00,"Bespannungen","","Matthews 319009"],
+["Bespannung 6x6: Unbleached Muslin",10.00,"Bespannungen","","Matthews 309623"],
+["Bespannung 6x6: White Artificial Silk",10.00,"Bespannungen","","Matthews 309084"],
+["Bespannung 8x8: Black",18.00,"Bespannungen","","Matthews 319089"],
+["Bespannung 8x8: Bleached Muslin",18.00,"Bespannungen","","Matthews 309619"],
+["Bespannung 8x8: Silent Grid",18.00,"Bespannungen","","Matthews 319820"],
+["Bespannung 8x8: Silent Grid 1/4",18.00,"Bespannungen","","Matthews 319148"],
+["Bespannung 8x8: Silent Grid Lite (1/2)",18.00,"Bespannungen","","Matthews 319119"],
+["Bespannung 8x8: Ultrabounce / Black",18.00,"Bespannungen","","Matthews 319010"],
+["Bespannung 8x8: White artificial Silk",18.00,"Bespannungen","","Matthews 319403"],
+["Blache",1.00,"Diverses","","2.9m x 1.9m"],
+["Blackmagic Design Video Assist 12G 5inch",60.00,"Monitoring","",""],
+["Blazar Remus 125mm T4",50.00,"Objektive","PL","Silver Flares, 1.5x Anamorphic"],
+["Blazar Remus 33mm T2.0",50.00,"Objektive","PL","Silver Flares, 1.5x Anamorphic"],
+["Blazar Remus 50mm T2.0",50.00,"Objektive","PL","Silver Flares, 1.5x Anamorphic"],
+["Blazar Remus 85mm T2.8",50.00,"Objektive","PL","Silver Flares, 1.5x Anamorphic"],
+["Boom Arm Baby",10.00,"Lichtstativ","","215cm Ausleger"],
+["Boom Arm / Kit",15.00,"Lichtstativ","","für 1 1/4\" Matthews, inkl. Spanset und Alurohre"],
+["Boompole Halter",4.00,"Audio","",""],
+["Bright Tangerine Cheese Plate mit NATO Clamp (RED Komodo)",10.00,"Kamera-Zubehör","",""],
+["Bright Tangerine Riser Plate (RED Komodo)",8.00,"Kamera-Zubehör","",""],
+["Butterfly 6x6",20.00,"Flags/Scrims/Butterflies","Butterfly","Matthews Snap-A-Part Light Duty Frame B309071"],
+["Butterfly 8x8",25.00,"Flags/Scrims/Butterflies","Butterfly","Avenger H800M"],
+["Canon 24-70mm L I f2.8 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Canon 5D Mark III",55.00,"Fotokamera","",""],
+["Canon 70mm-200mm EF",40.00,"Objektive","EF",""],
+["Canon BP 16.28 Wh",4.00,"Akkus","","OTB"],
+["Canon BP 47Wh",5.00,"Akkus","","SWIT S-8845"],
+["Canon BP Hedox RP-DC50 Ladegerät (zu SWIT S-8845)",4.00,"Ladegeräte","",""],
+["Canon EF 24-105mm 1:4L IS",35.00,"Objektive","EF",""],
+["Canon EF 70-200mm 1:2.8 IS",40.00,"Objektive","EF",""],
+["Canon EF-EOS R Drop-In ND Filter (inkl. Clear Filter)",30.00,"Objektive","Objektivadapter",""],
+["Canon EOS C500 Mark II Package",430.00,"Videokamera","","PL oder EF Mount, inkl. Arri Production Kit & 4x 660GB Angelbird Cards"],
+["Canon RF 15-35mm ƒ/2.8L IS USM",40.00,"Objektive","RF",""],
+["Canon RF 50mm ƒ/1.2L USM",40.00,"Objektive","RF",""],
+["Canon RF 70-200mm ƒ/2.8L IS USM",45.00,"Objektive","RF",""],
+["Canon RF 85mm ƒ/1.2L USM",40.00,"Objektive","RF",""],
+["Canon Selphie Drucker",18.00,"DIT","","inkl. 50 Prints"],
+["Cardellini Clamp",3.00,"Befestigungsmaterial","",""],
+["Combo Stand 35 Alu mit Rollen",11.00,"Lichtstativ","","A1035B + A9000NB"],
+["Combo Stand 35 Alu, Schwarz",9.00,"Lichtstativ","","A1035B oder A1020B"],
+["Combo Stand klein, Silber",6.00,"Lichtstativ","","A1010CS"],
+["C-Stand M-L",9.00,"Lichtstativ","",""],
+["C-Stand S",9.00,"Lichtstativ","",""],
+["Cuculoris",6.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","60x90cm, Matthews"],
+["Dedolight D-LED7 Bi-Color",40.00,"Licht","",""],
+["Dedolight D-LED7 Daylight",40.00,"Licht","",""],
+["Diffusionsrahmen 3x3",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","91cm"],
+["Diffusionsrahmen 4x4",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","121cm"],
+["Diopter 1, 2, 5, 10 circular",5.00,"Filter","Filter rund","77mm oder 82mm"],
+["Diverse Rig-Kleinteile, Adapter und Klammern",2.00,"Kamera-Zubehör","",""],
+["DJI Focus Pro All-In-One Combo",70.00,"Fokus","","inkl. 2 Motors & 2 Battery Handles"],
+["DJI Focus Pro Motor",15.00,"Fokus","","1 Motor + Kabel"],
+["DJI Gewicht 100g",4.00,"Videostativ","Gimbal",""],
+["DJI Gewicht 200g",4.00,"Videostativ","Gimbal",""],
+["DJI LiDar Range Finder Kabel",10.00,"Monitoring","Videofunk",""],
+["DJI Mavic 3 Cine Combo",220.00,"Spezialkamera","",""],
+["DJI Mavic 3 Pro",250.00,"Spezialkamera","","inkl. 3 Akkus, Ladegerät, NDs, 1 Micro SD 128GB"],
+["DJI Ronin RS3 Pro",50.00,"Videostativ","Gimbal","mit DJI Focus Motor 2022, no Raven Eye"],
+["DJI SDR Transmission",40.00,"Monitoring","","1 TX, 1 RX"],
+["DJI Transmission Combo",50.00,"Monitoring","Videofunk","1 Transmitter, 1 Monitor&Receiver Combo"],
+["Dolly | Proaim Polaris",50.00,"Bühne","","Package mit Track Ends & 75mm & 100mm Bowl"],
+["DoPChoice Octa 5' Snapbag Bowens",40.00,"Lichtformer","",""],
+["DoPChoice Octa 5' Snapbag Rabbit Ears",45.00,"Lichtformer","",""],
+["DoPChoice Octa 5' Snapgrid",20.00,"Lichtformer","","SGC5W40"],
+["D-Tap – 2-Pin Lemo Power Cable (RED Komodo)",7.00,"Kamera Kabel","",""],
+["D-Tap Mehrfachstecker 4",4.00,"Kamera Kabel","","Verteiler 4x mit 1/4 Schraube (Zitay)"],
+["D-Tap Verlängerungskabel",3.00,"Kamera Kabel","",""],
+["Easyrig MiniMax (bis 7kg)",40.00,"Stabilisation","","Easyrig"],
+["Easyrig with Serene Arm",150.00,"Stabilisation","",""],
+["Ecoflow Delta Max",65.00,"Akkus","","max. output 2400W, capacity 2016Wh"],
+["Effektfilter Kit 82mm",15.00,"Filter","Filter rund","Linear Prism, 4+1 Prism, Double Split Prism, Three-Edge Prism, Hollow, Kaleidoscope"],
+["Eizo CS2740",80.00,"Monitoring","",""],
+["ELC Pro HD 1000",60.00,"Blitz","",""],
+["ELC Pro HD 500",40.00,"Blitz","",""],
+["Filmklappe gross",8.00,"Kamera-Zubehör","",""],
+["Filmklappe klein",10.00,"Kamera-Zubehör","",""],
+["Flag L",6.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","60x90cm, Matthews"],
+["Flag L, steckbar",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","75×90cm, Selens"],
+["Flag M",6.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","45x60cm, Matthews"],
+["Flag M, steckbar",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","60×75cm, Selens"],
+["Flag S",6.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","Matthews"],
+["Flag S, steckbar",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","45×60cm, Selens"],
+["Floppy 40''×40''",8.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","Matthews Floppy (1×1m)"],
+["Floppy Cutter Matthews 3x3",7.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","91.44cm"],
+["Floppy Cutter Matthews 4x4",8.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","121cm"],
+["Fotga DP500III Follow Fokus",10.00,"Fokus","",""],
+["Foto-Reflektor 90cm",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Fotostativ Klein",20.00,"Fotostativ","","Kugelkopf gross, ca. 1.7m"],
+["Fotostativ Mittel",30.00,"Fotostativ","","Kugelkopf klein, ca. 1.3m"],
+["Frame 2x2m (Black/White/Silver/Diff)",20.00,"Flags/Scrims/Butterflies","Butterfly","Manfrotto Pro All in One Kit"],
+["Frame 3x3m (Black/Diff)",25.00,"Flags/Scrims/Butterflies","Butterfly","Manfrotto Pro All in One Kit"],
+["Friktionsarm (Magicarm)",3.00,"Befestigungsmaterial","","Manfrotto 244N"],
+["Gegengewicht 4.3kg",3.00,"Bühne","","Manfrotto 023"],
+["Gegengewicht 7kg",3.00,"Bühne","","Manfrotto 022"],
+["GL Optics Leica R 135mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 19mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 24mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 28mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 35mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 50mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R 80mm",180.00,"Objektive","EF, PL",""],
+["GL Optics Leica R Full Set",1000.00,"Objektive","EF, PL",""],
+["Godox F800R",190.00,"Licht","","2x4 foot flex light"],
+["GoPro Hero 12",40.00,"Videokamera","","inkl. 3 Akkus, ND Filter Set"],
+["GoPro Hero 4",15.00,"Spezialkamera","",""],
+["Grip Head",2.00,"Befestigungsmaterial","",""],
+["Handles Shape (Telescopic)",60.00,"Kamera-Zubehör","",""],
+["HDMI to HDMI",4.00,"Kamera Kabel","",""],
+["HDMI to micro-HDMI",4.00,"Kamera Kabel","",""],
+["HDMI to mini-HDMI",4.00,"Kamera Kabel","",""],
+["High Roller (Alu)",15.00,"Lichtstativ","","Alu, max. 4.5m, max. 30kg"],
+["Hintergründe",5.00,"Hintergrund","","diverse, ca. 1.6m"],
+["Hintergrundsystem",15.00,"Hintergrund","","Manfrotto"],
+["Hollyland",50.00,"Monitoring","Videofunk","SDI & HDMI"],
+["Hollyland Solidcom C1 Pro-4S +1",50.00,"Monitoring","Intercom","Full-Duplex ENC Wireless Intercom, 5 Headsets (1.9 GHz)"],
+["iFootage Cobra 2 C120 Carbon Einbeinstativ",15.00,"Videostativ","","Monopod"],
+["iFootage Gazelle mit K5 Videokopf",25.00,"Videostativ","",""],
+["iFootage Shark Slider Nano 2",50.00,"Bühne","","Travel Distance: 433mm"],
+["iFootage Spider Magicarm",5.00,"Kamera-Zubehör","Magicarm",""],
+["Insta 360 RS 1 inch",60.00,"Spezialkamera","",""],
+["Intellytech Fast Frame",20.00,"Flags/Scrims/Butterflies","Butterfly","Scrim Diffuser mit Grid und Diffusion, 5×6.5'"],
+["Intellytech Mega-8FC Litecloth 3.0",120.00,"Licht","","RGB LED Flexible Mat (V-Mount) mit CRMX"],
+["iPad",20.00,"Lichtzubehör","","mit Accsoon Power Cage II + NPF Batterien"],
+["iPhone 15 Pro Package",50.00,"Spezialkamera","","inkl. ND Filter, Case, Mounting Options etc."],
+["IworkCase Kit",40.00,"DIT","","IworkCase, Stand, 3x 100Wh Powerbank"],
+["JOBY GripTight, iPhone Tischstativ",4.00,"Videostativ","",""],
+["Jumbo Grip Head",4.00,"Befestigungsmaterial","",""],
+["Junior Boom Arm",15.00,"Lichtstativ","","Avenger D650"],
+["Junior Pipe Clamp",4.00,"Befestigungsmaterial","",""],
+["Kabel 10A 230V 10m",3.00,"Strom","",""],
+["Kabel 10A 230V 20m",4.00,"Strom","",""],
+["Kabel 10A 230V 2m",2.00,"Strom","",""],
+["Kabel 10A 230V 5m",2.00,"Strom","",""],
+["Kabelrolle 50m",8.00,"Strom","","IP44, 10A, T12–4xT13"],
+["Kamera Cart Adicam Standard",40.00,"Bühne","","mit Zubehör (Halterung für Kamera und Monitor)"],
+["Kopfhörer Sony MDR 7508",5.00,"Audio","",""],
+["Kugelkopf",5.00,"Befestigungsmaterial","",""],
+["Kupo Off-Set Female Baby Mounting Adapter",2.00,"Lichtstativ","",""],
+["Kurbelstativ 2fach, Wind-Up",19.00,"Lichtstativ","",""],
+["Laowa 12mm T2.9 Zero-D PL",90.00,"Objektive","PL",""],
+["Laowa 1.33x Front Anamorphic Adapter",40.00,"Objektive","EF, PL","1.33x Anamorphic"],
+["Laowa 24mm T14 2X PeriProbe",140.00,"Objektive","PL",""],
+["Laowa Nanomorph 27mm",65.00,"Objektive","EF, PL","1.5x Anamorphic"],
+["Laowa Nanomorph 35mm",65.00,"Objektive","EF, PL","1.5x Anamorphic"],
+["Laowa Nanomorph 50mm",65.00,"Objektive","EF, PL","1.5x Anamorphic"],
+["Laowa Nanomorph 65mm",65.00,"Objektive","EF, PL","1.5x Anamorphic"],
+["Laowa Nanomorph 80mm",65.00,"Objektive","EF, PL","1.5x Anamorphic"],
+["Laowa Ranger 28-75mm T2.9",120.00,"Objektive","PL","Lite Version"],
+["Laowa Ranger 75-180mm T2.9",120.00,"Objektive","PL","Lite Version"],
+["Leica R 100mm Macro f2.8 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R 19mm f2.8 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R 28mm f2.8 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R 35mm f1.4 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R 50mm f1.4 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R 90mm f2.0 EF",100.00,"Objektive","EF","TLS Cinemod"],
+["Leica R Set EF (6 Objektive)",420.00,"Objektive","EF","TLS Cinemod"],
+["Leitz Hugo 18mm LPL",220.00,"Objektive","LPL",""],
+["Leitz Hugo 24mm LPL",220.00,"Objektive","LPL",""],
+["Leitz Hugo 35mm LPL",220.00,"Objektive","LPL",""],
+["Leitz Hugo 50mm LPL",220.00,"Objektive","LPL",""],
+["Leitz Hugo 75mm LPL",220.00,"Objektive","LPL",""],
+["Lemo 2pin Mehrfachstecker",8.00,"Kamera Kabel","","Verteiler 3x mit 2× 1/4 Schrauben"],
+["Lemo 2pin to D-Tap",5.00,"Kamera Kabel","",""],
+["Lemo 2pin to Lemo 2pin",5.00,"Kamera Kabel","",""],
+["Lensbaby Set",40.00,"Objektive","EF",""],
+["Lens Support Bright Tangerine",10.00,"Kamera-Zubehör","","15mm LWS Lens Support"],
+["LG 55'' OLED TV",35.00,"Monitoring","","keine externe Vermietung, nur im Studio verfügbar"],
+["Lichtstativ",5.00,"Lichtstativ","",""],
+["Liteflow 100 D2/D4",90.00,"Lichtformer","",""],
+["LiteFlow K1 Godox Knowled Reflector Kit",95.00,"Lichtformer","",""],
+["Look Unique 2.1 Dunsterzeuger",80.00,"Bühne","","Hazer inkl. 2l Fluid"],
+["Lowboy",10.00,"Lichtstativ","",""],
+["LP-E6 (Canon)",4.00,"Akkus","",""],
+["Magic Arm",5.00,"Befestigungsmaterial","",""],
+["Manfrotto Alu Leichtstativ",8.00,"Lichtstativ","","1004BAC Master, max. 3.66m"],
+["Manfrotto Combo 2-Fach (Rollen)",12.00,"Lichtstativ","","Stahl, max. 3.3m, max. 40kg"],
+["Mehrfachstecker",2.00,"Strom","",""],
+["Metabones RF-PL Adapter (RED Komodo)",30.00,"Objektive","Objektivadapter",""],
+["Mikrofon Windschutz, Softie oder ähnliches",8.00,"Audio","",""],
+["Mitchell Riser Plate 6''",5.00,"Bühne","",""],
+["Molton – Schwarz",5.00,"Hintergrund","","ca. 2x3m"],
+["Molton schwarz (1.0 x 0.8m)",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Molton schwarz (2.2 x 2.0m)",4.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Molton schwarz (3.0 x 0.5m)",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Monitor Mount Nato Clamp (SmallRig)",5.00,"Kamera-Zubehör","",""],
+["Montagewagen Eurokraft, 2 Ladeflächen",15.00,"Bühne","",""],
+["Movi Pro Gimbal Package",300.00,"Stabilisation","","inkl. Case, 2 Akkus, Mimic"],
+["Noga CineArm DG Medium",8.00,"Kamera-Zubehör","Magicarm",""],
+["NP-F970 Akku 5200mAh",4.00,"Akkus","",""],
+["NP-F970 Akku 6600mAh",5.00,"Akkus","",""],
+["NP-F Akku",5.00,"Akkus","",""],
+["NP-F Ladegerät 2-Kanal",4.00,"Ladegeräte","",""],
+["NP-F Ladegerät 4-Kanal",5.00,"Ladegeräte","",""],
+["Objektivadapter L → EF",12.00,"Objektive","Objektivadapter","Sigma MC-21"],
+["Objektivadapter L → PL",15.00,"Objektive","Objektivadapter","Metabones"],
+["Objektivadapter Poco Mofage L/E/RF → PL",30.00,"Objektive","Objektivadapter","mit VND Filter Option"],
+["Objektivadapter TUNER Modul8 L2",45.00,"Objektive","Objektivadapter","emuliert K35 Look"],
+["Octa 135cm Elinchrom Rotalux",18.00,"Lichtformer","","mit Bowens Speedring"],
+["Octa 135cm Elinchrom Rotalux (Blitz)",15.00,"Blitz-Lichtformer","","Speedring: Elinchrome oder Bowens"],
+["Octa 150cm Profoto",40.00,"Blitz-Lichtformer","","mit Profoto Speedring"],
+["Octa 175cm Elinchrom Rotalux",70.00,"Blitz-Lichtformer","","mit Profoto Speedring"],
+["Panasonic 24-105mm IS L",50.00,"Objektive","L","mit Zoom und Fokus Gearring"],
+["Panasonic S1H",140.00,"Videokamera","","inkl. 3 Akkus, 2×128GB SD Karte"],
+["PDMovie Live Air 3 Smart Follow Focus",25.00,"Fokus","",""],
+["Phottix Raja 60x90",10.00,"Blitz-Lichtformer","","Speedring: Elinchrome"],
+["Phottix Raja 80",10.00,"Blitz-Lichtformer","","Speedring: Elinchrome"],
+["Phottix Raja Oval 50x120",10.00,"Blitz-Lichtformer","","Speedring: Elinchrome"],
+["Poly 1x1 (W/HS)",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","Polyboard White/Hardsilver, inkl. Styrogabel"],
+["Poly 1x1 (W/SS)",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen","Polyboard White/Softsilver, inkl. Styrogabel"],
+["Profoto A10 für Sony",50.00,"Blitz","","inkl. 2 Akkus, Soft Bounce, Clic Grid, Clic Creative Gel Kit"],
+["Profoto Air Remote TTL",12.00,"Blitzzubehör","",""],
+["Profoto B10X Plus – Duo Kit",165.00,"Blitzlicht","","2x B10X Kompaktblitz, 2x Ersatzakkus, Ladegerät, 2x Bowens-Adapter"],
+["Profoto Set B2 250 Air",80.00,"Blitz","","1 Blitzkopf"],
+["Profoto Umbrella Shallow Silver M 105cm",10.00,"Lichtformer","",""],
+["Rabbit Ears 2x1",10.00,"Lichtformer","","Skypanel, Nova P600c"],
+["Rabbit Ears Adapter 2x Bowens",10.00,"Lichtformer","",""],
+["RED KOMODO Package",500.00,"Videokamera","","inkl. Pelicase, Bright Tangerine Cage, SmallHD Bright 502, 4x 47Wh Akkus, 2x 512GB C-Fast Cards, AC Power"],
+["Reduktionsring 67mm-72mm",2.00,"Filter","Reduktionsringe",""],
+["Reduktionsring 77mm-72mm",2.00,"Filter","Reduktionsringe",""],
+["Reduktionsring 82mm-77mm",2.00,"Filter","Reduktionsringe",""],
+["Red V-Raptor X Package",1200.00,"Videokamera","","2x 1TB RED CFexpress B, Cardreader, 3x 140Wh V-Mount, 7'' SmallHD Touch Monitor, Bright Tangerine Cage & Baseplate, Octamas i/o Box, Selen XLR Audio Adapter, Poco Mofage RF→PL Mount mit VariND"],
+["Ricoh Theta Z1 (VFX HDRi Kamera)",55.00,"Spezialkamera","",""],
+["Rode Boompole",5.00,"Audio","",""],
+["Rode NT5 (Niere)",10.00,"Audio","",""],
+["Rode NTG-2",15.00,"Audio","",""],
+["Rode NTG-3",15.00,"Audio","",""],
+["Rode NTG5 (Kit)",30.00,"Audio","","Shotgun, Deadcat, Holder"],
+["Rode Shockmount SM3",4.00,"Audio","",""],
+["Rode Stereo VideoMic Pro R",12.00,"Audio","",""],
+["Rode Videomic NTG",18.00,"Audio","",""],
+["Rode Wireless Go II",20.00,"Audio","",""],
+["Rode Wireless Pro",30.00,"Audio","",""],
+["Rods 15mm, Bright Tangerine Drumstix",5.00,"Kamera-Zubehör","","38.1cm, 22.8cm, 15.2cm, 7.6cm"],
+["Rokinon Cine 14mm T3.1 EF Mount",20.00,"Objektive","EF",""],
+["Rokinon Cine 24mm T1.5 EF Mount",20.00,"Objektive","EF",""],
+["Rokinon Cine 35mm T1.5 EF Mount",20.00,"Objektive","EF",""],
+["Rokinon Cine 85mm T1.5 EF Mount",20.00,"Objektive","EF",""],
+["Rollen für C-Stand",4.00,"Lichtstativ","",""],
+["Rollmops",5.00,"Bespannungen","",""],
+["Rollmops (2.5 x 3.0m)",5.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Rollstativ (folding Base)",9.00,"Lichtstativ","","max. 3.3m, max. 12kg"],
+["Ronin-S KIT",35.00,"Videostativ","Gimbal","mit Side Handle"],
+["Run/Stop Cable Tilta Nucleus-M (RED Komodo)",7.00,"Fokus","",""],
+["Sachtler Ace M",30.00,"Videostativ","",""],
+["Sachtler Flowtech 100 Video 15 FT MS",100.00,"Videostativ","",""],
+["Sachtler Video 15 FT MS (nur Kopf)",80.00,"Videostativ","",""],
+["Safety",0.50,"Befestigungsmaterial","",""],
+["Sandsack 10kg",3.00,"Bühne","",""],
+["Sandsack 5kg",2.00,"Bühne","",""],
+["Schirmgelenk",1.00,"Befestigungsmaterial","",""],
+["Schneider Hollywood Black Magic 1/8",25.00,"Filter","4x5.65",""],
+["SDI Kabel 1 Meter",5.00,"Kamera Kabel","",""],
+["SDI Kabel 2 Meter",5.00,"Kamera Kabel","",""],
+["SDI Kabel 5 Meter",5.00,"Kamera Kabel","",""],
+["SDI Kabel short",4.00,"Kamera Kabel","",""],
+["Sekonic Speedmaster L-858-D",30.00,"Belichtungsmesser","",""],
+["Sennheiser MKE2-EW Gold",30.00,"Audio","",""],
+["Sennheiser MKH 416",35.00,"Audio","",""],
+["Sennheiser MKH 50",40.00,"Audio","",""],
+["Sidus One",20.00,"Lichtzubehör","",""],
+["Sigma Art 18-35mm f1.8 EF",35.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma Art 24mm F1.4 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma Art 35mm F1.4 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma Art 50-100mm f1.8 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma Art 50mm F1.4 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma Art 85mm F1.4 EF",40.00,"Objektive","EF","mit Zoom und Fokus Gearring"],
+["Sigma MC-11 Objektivadapter E → EF",12.00,"Objektive","Objektivadapter",""],
+["Sirui SVM-165",25.00,"Videostativ","","Monopod"],
+["Sirui SVT75Pro + SVH15",45.00,"Videostativ","",""],
+["SmallHD 1303",90.00,"Monitoring","","inkl. Hard-Case"],
+["SmallHD 1703 P3X",120.00,"Monitoring","","inkl. Soft-Case, Matthews Vesa-Mount, V-Mount Platte"],
+["SmallHD 502 Bright",60.00,"Monitoring","","inkl. Dummy Battery, DC–D-Tap Cable, 4x LP-E6 Akkus, Hood"],
+["SmallHD 702 Bright",65.00,"Monitoring","",""],
+["SmallHD 702 Touch",85.00,"Monitoring","",""],
+["SmallHD Indie 7 (Teradek Bolt 6 RX 750 Modul)",135.00,"Monitoring","",""],
+["SmallHD Ultra 5 TX",100.00,"Monitoring","","mit integriertem Teradek Bolt 6 750 Transmitter"],
+["SmallHD Ultra 7",100.00,"Monitoring","",""],
+["SmallRig Dual Handgrip zu DJI RS2",8.00,"Videostativ","Gimbal",""],
+["SmallRig Kit",25.00,"Kamera-Zubehör","","diverses"],
+["SmallRig klein",5.00,"Kamera-Zubehör","Magicarm",""],
+["SmallRig Kugelarm",2.00,"Kamera-Zubehör","",""],
+["SmallRig Magicarm",5.00,"Kamera-Zubehör","Magicarm",""],
+["SmallRig Mini V-Mount Battery Plate / Belt Adaptor",3.00,"Kamera-Zubehör","",""],
+["SmallRig mittel",2.00,"Kamera-Zubehör","",""],
+["Softbox für Dedolights",5.00,"Lichtformer","",""],
+["Sony 24-70mm f2.8",50.00,"Objektive","FE",""],
+["Sony A7S III",115.00,"Fotokamera","",""],
+["Sony Alpha 7R Mark III",120.00,"DSLM","","inkl. 2 Akkus, Ladegerät"],
+["Sony Alpha 7R Mark V",220.00,"DSLM","","inkl. 2 Akkus, Ladegerät"],
+["Sony FS5 M2 Package",130.00,"Videokamera","","E-Mount, inkl. V-Mount Adapter"],
+["Sony FX3",140.00,"Videokamera","","Body only"],
+["Sony FX6 Package",225.00,"Videokamera","","inkl. Pelicase, V-Mount Adapter, Base/Topplate, Shinobi 5\", 2x Hawk-Woods BP98W Akkus, 320GB Speicher"],
+["Sony G Master 35mm F1.4 E",55.00,"Objektive","E",""],
+["Sony G Master 50mm F1.2 E",55.00,"Objektive","E",""],
+["Sony G Master 85mm F1.4 E",55.00,"Objektive","E",""],
+["Sony NP-FW50",4.00,"Akkus","",""],
+["Sony 100-400mm F/4.5-5.6 (FE)",50.00,"Objektive","FE",""],
+["Sony 24-70mm f/2.8 G Master",50.00,"Objektive","FE",""],
+["Spanset",0.50,"Befestigungsmaterial","",""],
+["Starfilter 77mm",5.00,"Filter","Filter rund",""],
+["Stoff Schwarz",5.00,"Hintergrund","","ca. 3x4m"],
+["Stromschiene",2.00,"Strom","","IP44, T12–4xT13"],
+["Styrogabel klein",1.00,"Befestigungsmaterial","",""],
+["Super Clamp",3.00,"Befestigungsmaterial","",""],
+["Syrp Magic Carpet mini Slider",20.00,"Bühne","",""],
+["Teleprompter Glide Gear TMP 100",20.00,"Kamera-Zubehör","",""],
+["Tennisbälle",1.00,"Lichtstativ","",""],
+["Tentacle Sync",40.00,"Audio","","2 Tentacle Sync inkl. Kabel, 1 SDI-to-Micro-Jack-Kabel"],
+["Tentacle Track E",40.00,"Audio","","inkl. Lav Mic, Ladekabel Typ C und A, SD-Karte 16GB"],
+["Teradek Bolt 6 LT 750 3G-SDI/HDMI Set",130.00,"Monitoring","Videofunk","1 TX, 1 RX"],
+["Teradek Bolt 6 LT HDMI Wireless Receiver (V-Mount)",50.00,"Monitoring","Videofunk","1 RX, HDMI only, V-Mount Passthrough"],
+["Tetherkabel",4.00,"Kamera Kabel","","USB-C to USB-C, 5m"],
+["Tiffen Black Pro-Mist 1/2 77mm",10.00,"Filter","Filter rund",""],
+["Tiffen Black Pro-Mist 1/4",25.00,"Filter","4x5.65",""],
+["Tiffen Black Pro-Mist 1/4 77mm",10.00,"Filter","Filter rund",""],
+["Tiffen Black Pro-Mist 1/4 82mm",10.00,"Filter","Filter rund",""],
+["Tiffen Black Pro-Mist 1/8",25.00,"Filter","4x5.65",""],
+["Tiffen Black Pro-Mist 1/8 77mm",10.00,"Filter","Filter rund",""],
+["Tiffen Black Pro-Mist 1/8 82mm",10.00,"Filter","Filter rund",""],
+["Tiffen Glimmer Glass 1 77mm",10.00,"Filter","Filter rund",""],
+["Tiffen ND 0.3",20.00,"Filter","4x5.65",""],
+["Tiffen Soft FX 1/2",25.00,"Filter","4x5.65",""],
+["Tiffen Soft FX 1/2 77mm",10.00,"Filter","Filter rund",""],
+["Tiffen Soft FX 1/2 82mm",10.00,"Filter","Filter rund",""],
+["Tiffen Soft FX 1 77mm",10.00,"Filter","Filter rund",""],
+["Tilta Adapter für Shape Handles",5.00,"Fokus","",""],
+["Tilta MB-T12 Matte Box (3-Stage)",40.00,"Matte Box","",""],
+["Tilta Mirage Pro Matte Box – VND Kit",35.00,"Matte Box","",""],
+["Tilta Nucleus-M Funkfokus",65.00,"Fokus","",""],
+["Tilta Nucleus-N",15.00,"Fokus","",""],
+["Tokina Vista One 105mm",150.00,"Objektive","PL",""],
+["Tokina Vista One 18mm",150.00,"Objektive","PL",""],
+["Tokina Vista One 25mm",150.00,"Objektive","PL",""],
+["Tokina Vista One 35mm",150.00,"Objektive","PL",""],
+["Tokina Vista One 50mm",150.00,"Objektive","PL",""],
+["Tokina Vista One 85mm",150.00,"Objektive","PL",""],
+["Tokina Vista One Full Set",850.00,"Objektive","PL",""],
+["Unbleached Muslin",5.00,"Hintergrund","","ca. 3x4m"],
+["Unterwassergehäuse DSLR",10.00,"Kamera-Zubehör","","DiCAPac WP-S10"],
+["Vari ND",45.00,"Filter","4x5.65","Lindsey Optics Brilliant²"],
+["Vari ND 82mm",12.00,"Filter","Filter rund",""],
+["Vari ND Freewell K2",15.00,"Filter","Filter rund",""],
+["Video Stativ",25.00,"Videostativ","Gimbal",""],
+["V-Mount Akku medium (190-210Wh)",15.00,"Akkus","",""],
+["V-Mount Akku small (90-145Wh)",10.00,"Akkus","",""],
+["V-Mount Battery Plate",8.00,"Kamera-Zubehör","",""],
+["V-Mount Battery Plate / Belt Adaptor",3.00,"Kamera Kabel","",""],
+["V-Mount Charger 2-Kanal",15.00,"Ladegeräte","",""],
+["V-Mount Charger 4-Kanal",20.00,"Ladegeräte","",""],
+["V-Mount Charger 4-Kanal micro",20.00,"Ladegeräte","","bebop"],
+["Wag Flag, Black Muslin",12.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Wag Flag, Ultra Bounce / Black",12.00,"Flags/Scrims/Butterflies","Flags/Floppy/Rahmen",""],
+["Westcott Icelight 2",15.00,"Licht","",""],
+["Westcott Icelight Barndoor",2.00,"Lichtformer","",""],
+["Wooden Camera Battery Slide Pro V-Mount (RED Komodo)",20.00,"Kamera-Zubehör","",""],
+["Wooden Camera B-Box zu RED Komodo",30.00,"Kamera-Zubehör","",""],
+["XLR Kabel",3.00,"Audio","",""],
+["XTtorm Power Bank Voyager 26'000mAh",8.00,"Akkus","",""],
+["Zapfen",0.50,"Befestigungsmaterial","",""],
+["ZEISS Batis 135mm F2.8 E",45.00,"Objektive","E",""],
+["ZEISS Batis 18mm F2.8 E",40.00,"Objektive","E",""],
+["ZEISS Batis 25mm F2 E",40.00,"Objektive","E",""],
+["Zhiyun Molus X100 RGB",25.00,"Licht","",""],
+["Zhiyun Molus X200 RGB",30.00,"Licht","",""],
+["Zhiyun Spotlight Attachment",10.00,"Lichtformer","",""],
+["Zoom F6",45.00,"Audio","",""],
+["Zoom H1",10.00,"Audio","",""],
+["Zoom H5",25.00,"Audio","","Audio Recorder"],
+["Zoom H6",30.00,"Audio","",""]
+];
+
+// live data replaces this once/if a published Google Sheet loads successfully
+let ITEMS = ITEMS_FALLBACK;
+
+// ---------- CONFIGURE THIS ----------
+// From your sheet's normal edit URL: docs.google.com/spreadsheets/d/{SHEET_ID}/edit?gid={GID}
+// The sheet must be shared as "Anyone with the link – Viewer" (Share button, top right) for this to work.
+// Leave SHEET_ID empty to keep using the built-in snapshot above.
+const SHEET_ID = "1A39grc-bagOzkAxxBtoJp6Qu9_Kd3KScRAKssRJB-bw";
+const SHEET_GID = "1272987154";
+
+// ---------- nav groups, matching studio-uto.ch's own category tabs ----------
+const GROUPS = [
+  {id:"kameras", label:"Kameras", cats:["Videokamera","Spezialkamera","Fotokamera","DSLM"]},
+  {id:"kamerazubehor", label:"Kamerazubehör", cats:["Kamera-Zubehör","Kamera Kabel","Matte Box","Fokus"]},
+  {id:"objektive", label:"Objektive", cats:["Objektive"]},
+  {id:"filter", label:"Filter", cats:["Filter"]},
+  {id:"licht-led", label:"Beleuchtung — LED", cats:["Licht","Lichtformer","Lichtzubehör"]},
+  {id:"blitzlicht", label:"Beleuchtung — Blitzlicht", cats:["Blitz","Blitzlicht","Blitz-Lichtformer","Blitzzubehör"]},
+  {id:"monitoring", label:"Monitoring", cats:["Monitoring"]},
+  {id:"stative", label:"Stative", cats:["Lichtstativ","Videostativ","Fotostativ"]},
+  {id:"flags", label:"Frames / Flags / Butterflies", cats:["Flags/Scrims/Butterflies","Bespannungen"]},
+  {id:"befestigung", label:"Befestigungsmaterial", cats:["Befestigungsmaterial"]},
+  {id:"buhne", label:"Bühne", cats:["Bühne"]},
+  {id:"audio", label:"Audio", cats:["Audio"]},
+  {id:"akkustrom", label:"Akkus & Strom", cats:["Akkus","Ladegeräte","Strom"]},
+];
+const KNOWN_CATS = new Set(GROUPS.flatMap(g=>g.cats));
+
+const num = n => n.toLocaleString('de-CH',{minimumFractionDigits:2, maximumFractionDigits:2});
+const chf = n => "CHF " + num(n);
+// same as num(), but drops a trailing .00 — used for individual item lines in exported text,
+// where totals still use the full chf()/num() formatting.
+const numTrim = n => Number.isInteger(n) ? n.toLocaleString('de-CH') : num(n);
+
+// Sheet values and search text are plain text, including inside HTML attributes.
+const htmlEntities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"};
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => htmlEntities[char]);
+
+const CART_STORAGE_KEY = 'studioUtoCart';
+let quantities = readCart();
+let cart = Object.create(null);
+
+function effectiveGroups(){
+  // any category not covered by the explicit list above falls into a final "Weiteres" group,
+  // so nothing from the source data silently disappears.
+  const leftover = new Set();
+  ITEMS.forEach(it=>{ if(!KNOWN_CATS.has(it[2])) leftover.add(it[2]); });
+  const groups = GROUPS.slice();
+  if(leftover.size){
+    groups.push({id:"weiteres", label:"Weiteres", cats:[...leftover]});
+  }
+  return groups;
+}
+
+// resolves an item's raw category (e.g. "DSLM") to its top-level group-head label (e.g. "Kameras")
+function groupLabelForCategory(cat){
+  const found = effectiveGroups().find(g => g.cats.includes(cat));
+  return found ? found.label : cat;
+}
+
+function buildContent(filterTerm){
+  const term = (filterTerm||"").trim().toLowerCase();
+  const content = document.getElementById('content');
+  const sideLinks = document.getElementById('sideLinks');
+  content.innerHTML = ""; sideLinks.innerHTML = "";
+  let totalShown = 0;
+  const groups = effectiveGroups();
+
+  groups.forEach(group=>{
+    const groupItems = [];
+    ITEMS.forEach((it,idx)=>{ if(group.cats.includes(it[2])) groupItems.push({it, idx}); });
+    const filtered = term
+      ? groupItems.filter(({it})=> (it[0]+" "+it[2]+" "+it[3]+" "+it[4]).toLowerCase().includes(term))
+      : groupItems;
+    if(filtered.length===0) return;
+    totalShown += filtered.length;
+
+    const a = document.createElement('a');
+    a.href = "#g-"+group.id; a.className = "side-link";
+    a.innerHTML = `<span>${escapeHtml(group.label)}</span><span class="n">${filtered.length}</span>`;
+    sideLinks.appendChild(a);
+
+    const sec = document.createElement('section');
+    sec.className = "group"; sec.id = "g-"+group.id;
+    sec.innerHTML = `<div class="group-head"><h2>${escapeHtml(group.label)}</h2></div>`;
+
+    // subcat order follows first appearance in ITEMS (i.e. row order in the source sheet),
+    // not alphabetical — so reordering rows in the sheet is how you control this on-page order.
+    const bySub = Object.create(null);
+    filtered.forEach(({it, idx})=>{
+      const key = it[2] + (it[3] ? " — " + it[3] : "");
+      (bySub[key] = bySub[key]||[]).push({it, idx});
+    });
+    Object.keys(bySub).forEach(key=>{
+      const wrap = document.createElement('div'); wrap.className = "subcat";
+      wrap.innerHTML = `<div class="subcat-title">${escapeHtml(key)}</div>`;
+      const rows = document.createElement('div'); rows.className = "rows";
+      bySub[key].sort((a,b)=> a.it[0].localeCompare(b.it[0], 'de-CH'));
+      bySub[key].forEach(({it, idx})=>{
+        const row = document.createElement('div'); row.className = "row";
+        const qtyInCart = cart[it[0]] ? cart[it[0]].qty : 0;
+        row.innerHTML = `
+          <div class="qty-step">
+            <button class="qty-btn" data-idx="${idx}" data-d="-1" aria-label="Weniger">−</button>
+            <input class="qty-input" type="number" min="0" inputmode="numeric" value="${qtyInCart}" data-idx="${idx}" aria-label="Anzahl">
+            <button class="qty-btn" data-idx="${idx}" data-d="1" aria-label="Mehr">+</button>
+          </div>
+          <div class="name">${escapeHtml(it[0])}${it[4] ? `<div class="note">${escapeHtml(it[4])}</div>` : ''}</div>
+          <div class="price mono">${num(it[1])}</div>
+        `;
+        rows.appendChild(row);
+      });
+      wrap.appendChild(rows);
+      sec.appendChild(wrap);
+    });
+    content.appendChild(sec);
+  });
+
+  if(totalShown===0){
+    content.innerHTML = `<div class="no-results">Keine Treffer für „${escapeHtml(filterTerm)}“. Anderen Suchbegriff versuchen.</div>`;
+  }
+  document.querySelectorAll('.row .qty-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const item = ITEMS[btn.getAttribute('data-idx')];
+      const delta = parseInt(btn.getAttribute('data-d'));
+      const current = cart[item[0]] ? cart[item[0]].qty : 0;
+      setQty(item, current + delta);
+    });
+  });
+  document.querySelectorAll('.row .qty-input').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const item = ITEMS[inp.getAttribute('data-idx')];
+      setQty(item, parseInt(inp.value) || 0);
+    });
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') inp.blur(); });
+  });
+  highlightActiveSide();
+}
+
+// single source of truth for cart mutation, keyed by item name (stable across reloads/reorders)
+function setQty(item, qty){
+  const key = item[0];
+  qty = Math.max(0, Math.floor(isNaN(qty) ? 0 : qty));
+  if(qty <= 0){
+    delete quantities[key];
+    delete cart[key];
+  }else{
+    quantities[key] = qty;
+    cart[key] = {qty, item};
+  }
+  saveCart();
+  buildContent(document.getElementById('searchInput').value);
+  renderDrawer();
+}
+
+// Keep saved quantities while the live catalogue is loading. The displayed
+// entries use the current items, so prices and categories come from one source.
+function saveCart(){
+  try{
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(quantities));
+  }catch(e){}
+}
+function readCart(){
+  const saved = Object.create(null);
+  try{
+    const data = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '{}');
+    Object.entries(data).forEach(([name, qty])=>{
+      if(Number.isInteger(qty) && qty > 0) saved[name] = qty;
+    });
+  }catch(e){}
+  return saved;
+}
+function restoreCart(){
+  cart = Object.create(null);
+  Object.entries(quantities).forEach(([name, qty])=>{
+    const item = ITEMS.find(it => it[0] === name);
+    if(item) cart[name] = {qty, item};
+  });
+}
+function changeQty(key, delta){
+  if(!cart[key]) return;
+  setQty(cart[key].item, cart[key].qty + delta);
+}
+function clearCart(){
+  if(Object.keys(cart).length===0) return;
+  if(!confirm('Liste wirklich löschen?')) return;
+  quantities = Object.create(null);
+  restoreCart();
+  saveCart();
+  document.getElementById('projectTitle').value = '';
+  document.getElementById('pickupDate').value = '';
+  document.getElementById('returnDate').value = '';
+  document.getElementById('drehtageInput').value = '1';
+  buildContent(document.getElementById('searchInput').value);
+  renderDrawer();
+}
+document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+function getDrehtage(){
+  const raw = parseInt(document.getElementById('drehtageInput').value);
+  return (!raw || raw < 1) ? 1 : raw;
+}
+
+// Mengenrabatt: 1 Tag = kein Rabatt, dann steigend, ab 5 Tagen gedeckelt bei 40%.
+function getDiscountRate(days){
+  if(days <= 1) return 0;
+  if(days === 2) return 0.10;
+  if(days === 3) return 0.20;
+  if(days === 4) return 0.30;
+  return 0.40; // 5+ Tage
+}
+
+function renderDrawer(){
+  const body = document.getElementById('drawerBody');
+  const keys = Object.keys(cart);
+  const drehtage = getDrehtage();
+  const discountRate = getDiscountRate(drehtage);
+  const dayWord = drehtage===1 ? 'Tag' : 'Tage';
+  document.getElementById('cartCount').textContent = keys.reduce((s,k)=>s+cart[k].qty,0);
+  document.getElementById('totalLabel').textContent = `Geschätzt · ${drehtage} ${dayWord}`;
+  document.getElementById('clearCartBtn').disabled = keys.length===0;
+  const subtotalRow = document.getElementById('subtotalRow');
+  const discountRow = document.getElementById('discountRow');
+  if(keys.length===0){
+    body.innerHTML = `<div class="drawer-empty">Noch keine Positionen ausgewählt. Mit „+“ zu Meine Liste hinzufügen.</div>`;
+    document.getElementById('totalVal').textContent = chf(0);
+    subtotalRow.style.display = 'none'; discountRow.style.display = 'none';
+    updateMailtoLink();
+    return;
+  }
+  let subtotal = 0; body.innerHTML = "";
+  effectiveGroups().forEach(group=>{
+    const groupKeys = keys.filter(key => group.cats.includes(cart[key].item[2]));
+    if(groupKeys.length===0) return;
+    const label = document.createElement('div');
+    label.className = "d-group-label";
+    label.textContent = group.label;
+    body.appendChild(label);
+    groupKeys.forEach(key=>{
+      const it = cart[key].item; const qty = cart[key].qty;
+      const lineTotal = it[1]*qty*drehtage;
+      subtotal += lineTotal;
+      const row = document.createElement('div'); row.className = "d-row";
+      row.innerHTML = `
+        <div style="flex:1">
+          <div class="d-name">${escapeHtml(it[0])}</div>
+        </div>
+        <div class="qty"><button data-key="${escapeHtml(key)}" data-d="-1">−</button><span>${qty}</span><button data-key="${escapeHtml(key)}" data-d="1">+</button></div>
+        <div class="d-price mono">${num(lineTotal)}</div>
+      `;
+      body.appendChild(row);
+    });
+  });
+  const total = subtotal * (1 - discountRate);
+  if(discountRate > 0){
+    subtotalRow.style.display = ''; discountRow.style.display = '';
+    document.getElementById('subtotalVal').textContent = chf(subtotal);
+    document.getElementById('discountLabel').textContent = `Mengenrabatt (${drehtage} ${dayWord})`;
+    document.getElementById('discountVal').textContent = `−${Math.round(discountRate*100)}% · −${chf(subtotal-total)}`;
+  } else {
+    subtotalRow.style.display = 'none'; discountRow.style.display = 'none';
+  }
+  document.getElementById('totalVal').textContent = chf(total);
+  body.querySelectorAll('.qty button').forEach(b=>{
+    b.addEventListener('click', ()=> changeQty(b.getAttribute('data-key'), parseInt(b.getAttribute('data-d'))));
+  });
+  updateMailtoLink();
+}
+function highlightActiveSide(){
+  const links = document.querySelectorAll('.side-link');
+  const onScroll = ()=>{
+    let current = null;
+    document.querySelectorAll('.group').forEach(sec=>{ if(sec.getBoundingClientRect().top < 150) current = sec.id; });
+    links.forEach(l=> l.classList.toggle('active', l.getAttribute('href') === '#'+current));
+  };
+  window.removeEventListener('scroll', window.__utoScroll || (()=>{}));
+  window.__utoScroll = onScroll;
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+}
+
+function refreshStats(){
+  // stat display was removed from the UI; item/category counts still live in ITEMS/effectiveGroups() if needed elsewhere.
+}
+
+function setBadge(state, text){
+  const el = document.getElementById('sourceBadge');
+  el.className = "source-badge" + (state==="live" ? " live" : state==="stale" ? " stale" : "");
+  el.innerHTML = `<span class="dot"></span><span>${escapeHtml(text)}</span>` + (SHEET_ID ? `<button id="refreshBtn">Neu laden</button>` : "");
+  const btn = document.getElementById('refreshBtn');
+  if(btn) btn.addEventListener('click', loadFromSheet);
+}
+
+// finds the first header that contains any of the given hints (case-insensitive)
+function findCol(headers, hints){
+  return headers.find(h => hints.some(hint => (h||"").toLowerCase().includes(hint)));
+}
+
+function mapRowsToItems(headers, dataRows){
+  const nameCol = findCol(headers, ["name","bezeichnung"]);
+  const priceCol = findCol(headers, ["price","preis"]);
+  const catCol = findCol(headers, ["category","kategorie"]);
+  const subCol = findCol(headers, ["subcategory","unterkategorie","sub"]);
+  const noteCol = findCol(headers, ["note","description","beschreibung"]);
+  if(!nameCol || !priceCol || !catCol){
+    throw new Error("Spalten name/price/category nicht gefunden");
+  }
+  return dataRows
+    .map(r=>{
+      const rawPrice = (r[priceCol]||"").toString().replace(/[^0-9.,-]/g,'').replace(/'/g,'').replace(',','.');
+      const price = parseFloat(rawPrice);
+      let cat = (r[catCol]||"").toString().trim();
+      let sub = subCol ? (r[subCol]||"").toString().trim() : "";
+      if(!sub && cat.includes(",")){
+        const parts = cat.split(",");
+        cat = parts[0].trim();
+        sub = parts.slice(1).join(",").trim();
+      }
+      const name = (r[nameCol]||"").toString().trim();
+      const note = noteCol ? (r[noteCol]||"").toString().trim() : "";
+      return [name, price, cat, sub, note];
+    })
+    .filter(r => r[0] && !isNaN(r[1]));
+}
+
+// Loads live data via a <script> tag against the Google Visualization (gviz) endpoint instead of
+// fetch(): gviz is the endpoint Google Charts itself uses to pull Sheets data into any website,
+// and script-tag loading isn't subject to the CORS restrictions that block a plain fetch() to
+// Google's CSV export/publish endpoints from another origin.
+function loadFromSheet(){
+  if(!SHEET_ID){
+    setBadge("fallback", `Statische Vorschau — noch nicht mit Google Sheets verbunden (${ITEMS.length} Positionen)`);
+    return;
+  }
+  setBadge("fallback", "Lade aktuelle Daten aus Google Sheets…");
+
+  const cbName = "__gsCallback_" + Date.now();
+  let script;
+  const timer = setTimeout(()=>{ cleanup(); onFail(new Error("Zeitüberschreitung beim Laden")); }, 9000);
+
+  function cleanup(){
+    clearTimeout(timer);
+    delete window[cbName];
+    if(script && script.parentNode) script.parentNode.removeChild(script);
+  }
+  function onFail(err){
+    ITEMS = ITEMS_FALLBACK;
+    restoreCart();
+    refreshStats();
+    buildContent(document.getElementById('searchInput').value);
+    renderDrawer();
+    setBadge("stale", `Google Sheets nicht erreichbar — zeige gespeicherten Stand (${ITEMS.length} Positionen). Fehler: ${err.message}`);
+  }
+
+  window[cbName] = function(payload){
+    cleanup();
+    try{
+      if(!payload || payload.status === "error"){
+        const msg = (payload && payload.errors && payload.errors[0] && payload.errors[0].detailed_message)
+          || "Zugriff verweigert — ist das Sheet auf \u201eJeder mit dem Link – Betrachter\u201c freigegeben?";
+        throw new Error(msg);
+      }
+      const cols = payload.table.cols.map(c => (c.label || c.id || "").toString().trim());
+      const dataRows = payload.table.rows.map(row=>{
+        const obj = Object.create(null);
+        cols.forEach((colName, i)=>{
+          const cell = row.c[i];
+          obj[colName] = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : "";
+        });
+        return obj;
+      });
+      const rows = mapRowsToItems(cols, dataRows);
+      if(rows.length === 0) throw new Error("Keine gültigen Zeilen gefunden");
+      ITEMS = rows;
+      restoreCart();
+      // Only a successful live response can confirm an item was removed.
+      Object.keys(quantities).forEach(name=>{
+        if(!cart[name]) delete quantities[name];
+      });
+      refreshStats();
+      buildContent(document.getElementById('searchInput').value);
+      renderDrawer();
+      setBadge("live", `${rows.length} Positionen · aktualisiert ${new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}`);
+    }catch(err){
+      onFail(err);
+    }
+  };
+
+  script = document.createElement('script');
+  script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${SHEET_GID}&headers=1&tqx=out:json;responseHandler:${cbName}`;
+  script.onerror = ()=>{ cleanup(); onFail(new Error("Sheet nicht ladbar — Freigabe oder Sheet-ID prüfen")); };
+  document.head.appendChild(script);
+}
+
+restoreCart(); refreshStats(); buildContent(""); renderDrawer(); loadFromSheet();
+
+document.getElementById('searchInput').addEventListener('input', (e)=> buildContent(e.target.value));
+
+const drawer = document.getElementById('drawer'); const overlay = document.getElementById('overlay');
+document.getElementById('openDrawer').addEventListener('click', ()=>{ drawer.classList.add('open'); overlay.classList.add('open'); });
+document.getElementById('closeDrawer').addEventListener('click', ()=>{ drawer.classList.remove('open'); overlay.classList.remove('open'); });
+overlay.addEventListener('click', ()=>{ drawer.classList.remove('open'); overlay.classList.remove('open'); });
+
+function formatDate(iso){
+  if(!iso) return null;
+  const [y,m,d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function setFieldError(id, message){
+  const errEl = document.getElementById(id + 'Error');
+  const inputEl = document.getElementById(id);
+  if(message){
+    errEl.textContent = message;
+    errEl.classList.add('show');
+    inputEl.classList.add('field-invalid');
+  } else {
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+    inputEl.classList.remove('field-invalid');
+  }
+}
+
+// Validates Abholung/Rückgabe/Drehtage/Projekttitel, reflects errors on the fields themselves,
+// and disables the export buttons that shouldn't be usable while invalid.
+function runValidation(){
+  const today = todayISO();
+  const pickupVal = document.getElementById('pickupDate').value;
+  const returnVal = document.getElementById('returnDate').value;
+  const drehtageRaw = document.getElementById('drehtageInput').value;
+  const projectVal = document.getElementById('projectTitle').value.trim();
+
+  let pickupErr = null, returnErr = null, drehtageErr = null, projectErr = null;
+
+  if(!pickupVal){
+    pickupErr = 'Erforderlich.';
+  } else if(pickupVal < today){
+    pickupErr = 'Muss in der Zukunft liegen.';
+  }
+  if(!returnVal){
+    returnErr = 'Erforderlich.';
+  } else if(pickupVal && returnVal <= pickupVal){
+    returnErr = 'Muss nach der Abholung liegen.';
+  } else if(!pickupVal && returnVal < today){
+    returnErr = 'Muss in der Zukunft liegen.';
+  }
+  const drehtageNum = parseInt(drehtageRaw);
+  if(drehtageRaw === ''){
+    drehtageErr = 'Erforderlich.';
+  } else if(isNaN(drehtageNum) || drehtageNum < 1){
+    drehtageErr = 'Muss grösser als 0 sein.';
+  }
+  if(!projectVal){
+    projectErr = 'Erforderlich.';
+  }
+
+  setFieldError('pickupDate', pickupErr);
+  setFieldError('returnDate', returnErr);
+  setFieldError('drehtageInput', drehtageErr);
+  setFieldError('projectTitle', projectErr);
+
+  // single consolidated explanation for why "Per E-Mail senden" is greyed out — replaces
+  // scattered per-field text with one answer to "why is the button disabled?"
+  document.getElementById('mailtoHint').classList.toggle('show', !!(pickupErr || returnErr || drehtageErr || projectErr));
+
+  // soft, non-blocking hint: doesn't disable anything, just flags a likely typo when the
+  // Abholung–Rückgabe span is a lot longer than the stated Drehtage (3+ calendar days of slack)
+  const drehtageHint = document.getElementById('drehtageInputHint');
+  let showHint = false;
+  if(!drehtageErr && !pickupErr && !returnErr && pickupVal && returnVal){
+    const spanDays = Math.round((new Date(returnVal) - new Date(pickupVal)) / 86400000);
+    showHint = spanDays >= drehtageNum + 3;
+  }
+  drehtageHint.classList.toggle('show', showHint);
+
+  // dates/Drehtage being wrong blocks every export path; a missing Projekttitel only blocks mailto
+  const coreInvalid = !!(pickupErr || returnErr || drehtageErr);
+  const cartEmpty = Object.keys(cart).length === 0;
+  document.getElementById('copyBtn').disabled = cartEmpty;
+  document.getElementById('copyItemsBtn').disabled = cartEmpty;
+
+  return { coreInvalid, cartEmpty, projectErr, invalid: coreInvalid || cartEmpty || !!projectErr };
+}
+
+function updateMailtoLink(){
+  const btn = document.getElementById('mailtoBtn');
+  const validation = runValidation();
+  const text = buildExportText(true);
+  if(!text || validation.invalid){
+    btn.setAttribute('href', '#');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.classList.add('is-disabled');
+    return;
+  }
+  btn.removeAttribute('aria-disabled');
+  btn.classList.remove('is-disabled');
+  const projectTitle = document.getElementById('projectTitle').value.trim();
+  const subject = `Materialanfrage — ${projectTitle}`;
+  btn.setAttribute('href', `mailto:contact@studio-uto.ch?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`);
+}
+
+function buildExportText(forEmail){
+  const keys = Object.keys(cart);
+  if(keys.length===0) return null;
+  const drehtage = getDrehtage();
+  const dayWord = drehtage===1 ? 'Tag' : 'Tage';
+  const projectTitle = document.getElementById('projectTitle').value.trim();
+  const pickup = formatDate(document.getElementById('pickupDate').value);
+  const ret = formatDate(document.getElementById('returnDate').value);
+  let lines = [];
+  if(forEmail){
+    lines.push("Liebes Studio-Uto Team", "", "Gerne möchte ich folgendes Equipment anfragen:", "");
+  }
+  if(projectTitle) lines.push(`Projekt: ${projectTitle}`);
+  lines.push(`Drehtage: ${drehtage}`);
+  if(pickup) lines.push(`Abholung: ${pickup}`);
+  if(ret) lines.push(`Rückgabe: ${ret}`);
+  lines.push("", "Liste:");
+
+  if(forEmail){
+    // no prices/total in the email — client gets a PDF offer separately after sending this
+    effectiveGroups().forEach(group=>{
+      const groupKeys = keys.filter(key => group.cats.includes(cart[key].item[2]));
+      if(groupKeys.length===0) return;
+      lines.push("");
+      lines.push(group.label);
+      groupKeys.forEach(key=>{
+        const it = cart[key].item; const qty = cart[key].qty;
+        lines.push(`${qty}\t${it[0]}`);
+      });
+    });
+    return lines.join("\n");
+  }
+
+  let total = 0;
+  effectiveGroups().forEach(group=>{
+    const groupKeys = keys.filter(key => group.cats.includes(cart[key].item[2]));
+    if(groupKeys.length===0) return;
+    lines.push("");
+    lines.push(group.label);
+    groupKeys.forEach(key=>{
+      const it = cart[key].item; const qty = cart[key].qty;
+      const lineTotal = it[1]*qty*drehtage; total += lineTotal;
+      lines.push(`${qty}x  ${it[0]}  —  ${numTrim(it[1])}/Tag × ${drehtage} ${dayWord}  =  ${num(lineTotal)} CHF`);
+    });
+  });
+  lines.push("—".repeat(30));
+  const discountRate = getDiscountRate(drehtage);
+  if(discountRate > 0){
+    const discounted = total * (1 - discountRate);
+    lines.push(`Zwischensumme: ${chf(total)}`);
+    lines.push(`Mengenrabatt (${drehtage} ${dayWord}): −${Math.round(discountRate*100)}% · −${chf(total-discounted)}`);
+    lines.push(`Total (${drehtage} ${dayWord}): ${chf(discounted)}`);
+  } else {
+    lines.push(`Total (${drehtage} ${dayWord}): ${chf(total)}`);
+  }
+  return lines.join("\n");
+}
+
+// "Anzahl<TAB>Artikelname", one line per requested item, qty first — pastes directly as two
+// columns into a staging area in Mietmaterial 2026 next to a MATCH/INDEX-by-name formula,
+// matching by item name so header/blank rows in that sheet don't throw off row alignment.
+function buildSheetPasteText(){
+  const keys = Object.keys(cart);
+  if(keys.length===0) return null;
+  return keys.map(key => `${cart[key].qty}\t${cart[key].item[0]}`).join("\n");
+}
+
+function flashCopyButton(btn, getText){
+  btn.addEventListener('click', ()=>{
+    const text = getText();
+    if(!text) return;
+    const old = btn.textContent;
+    const flash = (label)=>{ btn.textContent = label; setTimeout(()=> btn.textContent = old, 2200); };
+    copyText(text).then(()=> flash("Kopiert ✓")).catch(()=>{
+      // last-resort fallback: a selectable prompt, works even where copy commands are blocked entirely
+      window.prompt("Kopieren nicht möglich — Text manuell markieren und kopieren (Cmd/Strg+C):", text);
+    });
+  });
+}
+flashCopyButton(document.getElementById('copyBtn'), ()=> buildExportText(false));
+flashCopyButton(document.getElementById('copyItemsBtn'), buildSheetPasteText);
+
+document.getElementById('drehtageInput').addEventListener('input', renderDrawer);
+document.getElementById('drehtageInput').addEventListener('change', renderDrawer);
+['projectTitle','pickupDate','returnDate'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateMailtoLink);
+  document.getElementById(id).addEventListener('change', updateMailtoLink);
+});
+
+// navigator.clipboard requires a secure context (https, or localhost) — it's unavailable when this
+// file is opened directly (file://) or served over plain http, which silently breaks a bare
+// navigator.clipboard.writeText() call. Fall back to the older execCommand technique in that case.
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve, reject)=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('execCommand copy failed'));
+    }catch(err){
+      reject(err);
+    }
+  });
+}
+</script>
+</body>
+</html>

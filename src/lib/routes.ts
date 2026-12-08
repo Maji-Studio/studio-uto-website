@@ -1,3 +1,6 @@
+export const equipmentCatalogHref = "/equipment/katalog/";
+export const equipmentCatalogDocumentHref = "/equipment/studio-uto-katalog.html";
+
 export function normalizeSlug(slug: string) {
   return slug.trim().replace(/^\/+|\/+$/g, "");
 }
