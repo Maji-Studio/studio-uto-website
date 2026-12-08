@@ -182,23 +182,20 @@ export default function Intro({ sections, address, links, className }: Props) {
           link: { label: f[0] as string, href: `/information/#${f[1]}` },
           slot: f,
         }));
-  const facts = placed.map(
-    ({ link, slot: [, , photo, x, y, mx, my, z] }, i) => ({
-      label: link.label,
-      href: link.href,
-      external: link.external,
-      photo,
-      x,
-      y,
-      mx,
-      my,
-      z,
-      glitch: i === 2 || i === 8,
-      // The peek opens away from the stage edge it would run off.
-      flipX: x > 60,
-      flipY: y > 65,
-    }),
-  );
+  const facts = placed.map(({ link, slot: [, , photo, x, y, mx, my, z] }) => ({
+    label: link.label,
+    href: link.href,
+    external: link.external,
+    photo,
+    x,
+    y,
+    mx,
+    my,
+    z,
+    // The peek opens away from the stage edge it would run off.
+    flipX: x > 60,
+    flipY: y > 65,
+  }));
 
   return (
     <section
@@ -244,7 +241,6 @@ export default function Intro({ sections, address, links, className }: Props) {
               key={i}
               className={[
                 "intro__fact",
-                f.glitch && "intro__fact--glitch",
                 f.flipX && "intro__fact--left",
                 f.flipY && "intro__fact--up",
               ]
