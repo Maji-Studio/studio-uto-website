@@ -181,8 +181,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 <input
                   type="date"
                   name="terminVon"
-                  value={startDate}
-                  onChange={(event) => setStartDate(event.currentTarget.value)}
+                  onInput={(event) => setStartDate(event.currentTarget.value)}
                   required
                 />
               </label>
@@ -228,8 +227,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   <input
                     type="date"
                     name="alternativVon"
-                    value={alternativeStart}
-                    onChange={(event) =>
+                    onInput={(event) =>
                       setAlternativeStart(event.currentTarget.value)
                     }
                     required
