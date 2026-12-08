@@ -7,6 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const generateMetadata = () =>
   pageMetadata({
+    path: "/studio-3d/",
     title: "Studio Tour",
     description:
       "Das Studio Uto als Modell in vier Stimmungen: Tageslicht, Abendsonne, verdunkelt fürs Shooting und eingerichtet für ein Event.",

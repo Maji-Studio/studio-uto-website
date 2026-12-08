@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Redirects for the old Webflow URLs live in scripts/server/Caddyfile, so
+  // that www.studio-uto.ch/<old path> reaches its new page in one hop.
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       ".cjs": [".cts", ".cjs"],

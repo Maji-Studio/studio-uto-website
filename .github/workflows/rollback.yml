@@ -24,7 +24,14 @@ jobs:
           known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           host: ${{ vars.DEPLOY_HOST }}
       - name: Roll back the server
-        run: server-ssh rollback < /dev/null
+        id: release
+        run: server-ssh rollback < /dev/null 2>&1 | tee "$RUNNER_TEMP/vps-release.log"
+      - name: Summarize the VPS release
+        if: always()
+        env:
+          OPERATION: rollback
+          OUTCOME: ${{ steps.release.outcome }}
+        run: node scripts/ci/vps-release-summary.mjs "$RUNNER_TEMP/vps-release.log" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH credentials
         if: always()
         run: rm -f -- "$RUNNER_TEMP/deploy_key" "$RUNNER_TEMP/known_hosts" "$RUNNER_TEMP/server-ssh"

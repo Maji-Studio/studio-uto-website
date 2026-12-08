@@ -3,6 +3,9 @@
 import Script from "next/script";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import {
+  contactBillingFields,
+  contactDateOptions,
+  contactDurationOptions,
   contactEmail,
   contactInputFields,
   contactMessageField,
@@ -35,6 +38,29 @@ const scriptUnavailable =
 const sendUnavailable =
   "Der Versand konnte nicht bestätigt werden. Bitte versuche es erneut oder schreib uns direkt per E-Mail.";
 
+type DateMode = (typeof contactDateOptions)[number]["value"];
+type TextField =
+  | (typeof contactInputFields)[number]
+  | (typeof contactBillingFields)[number];
+
+function ContactField({ field }: { field: TextField }) {
+  return (
+    <label className="cform__field" data-field={field.name}>
+      <span>
+        {field.label}
+        {!field.required && <small> (optional)</small>}
+      </span>
+      <input
+        name={field.name}
+        required={field.required}
+        maxLength={field.limit}
+        type={field.type}
+        autoComplete={field.autoComplete}
+      />
+    </label>
+  );
+}
+
 export default function ContactForm({ siteKey }: { siteKey: string }) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<{ api: Turnstile; id: string }>(null);
@@ -44,6 +70,11 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
   const [challengeFailed, setChallengeFailed] = useState(false);
+  const [dateMode, setDateMode] = useState<DateMode>("offen");
+  const [startDate, setStartDate] = useState("");
+  const [duration, setDuration] = useState("");
+  const [showAlternative, setShowAlternative] = useState(false);
+  const [alternativeStart, setAlternativeStart] = useState("");
 
   useEffect(() => {
     const api = (window as Window & { turnstile?: Turnstile }).turnstile;
@@ -92,7 +123,14 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       setStatus(
         typeof result.message === "string" ? result.message : sendUnavailable,
       );
-      if (response.ok) form.reset();
+      if (response.ok) {
+        form.reset();
+        setDateMode("offen");
+        setStartDate("");
+        setDuration("");
+        setShowAlternative(false);
+        setAlternativeStart("");
+      }
     } catch {
       setStatus(sendUnavailable);
     } finally {
@@ -110,46 +148,168 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       method="post"
       onSubmit={send}
     >
-      {contactInputFields.map((field) => (
-        <p className="field" key={field.name}>
-          <input
-            className="field__input"
-            id={`f-${field.name}`}
-            name={field.name}
-            placeholder=" "
-            required={field.required}
-            maxLength={field.limit}
-            type={field.type}
-            autoComplete={field.autoComplete}
-          />
-          <label className="field__label" htmlFor={`f-${field.name}`}>
-            {field.label}{" "}
-            {field.required && (
-              <span className="field__req" aria-hidden="true">
-                *
-              </span>
-            )}
-          </label>
-        </p>
-      ))}
+      <fieldset className="cform__section" disabled={pending}>
+        <legend>Wann passt es dir?</legend>
+        <div className="cform__options">
+          {contactDateOptions.map(({ value, label }) => (
+            <label key={value}>
+              <input
+                type="radio"
+                name="terminart"
+                value={value}
+                checked={dateMode === value}
+                onChange={() => {
+                  setDateMode(value);
+                  setShowAlternative(false);
+                  setAlternativeStart("");
+                }}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
 
-      <p className="field field--area">
+        <div hidden={dateMode === "offen"}>
+          <fieldset
+            className="cform__details"
+            disabled={dateMode === "offen"}
+            aria-label="Termindaten"
+          >
+            <div className="cform__columns">
+              <label className="cform__field">
+                <span>{dateMode === "flexibel" ? "Frühestens" : "Beginn"}</span>
+                <input
+                  type="date"
+                  name="terminVon"
+                  value={startDate}
+                  onChange={(event) => setStartDate(event.currentTarget.value)}
+                  required
+                />
+              </label>
+              <label className="cform__field">
+                <span>
+                  {dateMode === "flexibel" ? (
+                    "Spätestens"
+                  ) : (
+                    <>
+                      Bis <small>(optional)</small>
+                    </>
+                  )}
+                </span>
+                <input
+                  type="date"
+                  name="terminBis"
+                  min={startDate || undefined}
+                  required={dateMode === "flexibel"}
+                />
+              </label>
+            </div>
+
+            {dateMode === "konkret" && (
+              <button
+                className="cform__alternative"
+                type="button"
+                aria-expanded={showAlternative}
+                onClick={() => {
+                  setShowAlternative(!showAlternative);
+                  setAlternativeStart("");
+                }}
+              >
+                {showAlternative
+                  ? "Alternativtermin entfernen"
+                  : "Alternativtermin hinzufügen"}
+              </button>
+            )}
+
+            {dateMode === "konkret" && showAlternative && (
+              <div className="cform__columns">
+                <label className="cform__field">
+                  <span>Alternativer Beginn</span>
+                  <input
+                    type="date"
+                    name="alternativVon"
+                    value={alternativeStart}
+                    onChange={(event) =>
+                      setAlternativeStart(event.currentTarget.value)
+                    }
+                    required
+                  />
+                </label>
+                <label className="cform__field">
+                  <span>
+                    Alternativ bis <small>(optional)</small>
+                  </span>
+                  <input
+                    type="date"
+                    name="alternativBis"
+                    min={alternativeStart || undefined}
+                  />
+                </label>
+              </div>
+            )}
+
+            {dateMode === "flexibel" && (
+              <>
+                <label className="cform__field">
+                  <span>Wie lange brauchst du das Studio?</span>
+                  <select
+                    name="mietdauer"
+                    value={duration}
+                    onChange={(event) => setDuration(event.currentTarget.value)}
+                    required
+                  >
+                    <option value="">Bitte wählen</option>
+                    {contactDurationOptions.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {duration === "mehrere-tage" && (
+                  <label className="cform__field">
+                    <span>Wie viele Tage am Stück?</span>
+                    <input
+                      type="number"
+                      name="anzahlTage"
+                      min={3}
+                      max={365}
+                      step={1}
+                      required
+                    />
+                  </label>
+                )}
+              </>
+            )}
+          </fieldset>
+        </div>
+      </fieldset>
+
+      <fieldset className="cform__section cform__columns" disabled={pending}>
+        <legend>Kontakt</legend>
+        {contactInputFields.map((field) => (
+          <ContactField key={field.name} field={field} />
+        ))}
+      </fieldset>
+
+      <fieldset className="cform__section cform__billing" disabled={pending}>
+        <legend>Rechnungsanschrift</legend>
+        {contactBillingFields.map((field) => (
+          <ContactField key={field.name} field={field} />
+        ))}
+      </fieldset>
+
+      <label className="cform__field">
+        <span>
+          {contactMessageField.label} <small>(optional)</small>
+        </span>
         <textarea
-          className="field__input field__textarea"
-          id="f-nachricht"
-          name="nachricht"
-          rows={3}
-          placeholder=" "
+          name={contactMessageField.name}
+          rows={2}
           maxLength={contactMessageField.limit}
-          required
+          disabled={pending}
         />
-        <label className="field__label" htmlFor="f-nachricht">
-          Nachricht{" "}
-          <span className="field__req" aria-hidden="true">
-            *
-          </span>
-        </label>
-      </p>
+      </label>
 
       <div className="hp" aria-hidden="true">
         <label htmlFor="f-website">Website</label>
@@ -166,10 +326,10 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       <button
         className="cform__submit"
         type="submit"
-        data-label="Absenden"
+        data-label="Anfrage senden"
         disabled={!token || pending}
       >
-        {pending ? "Wird gesendet …" : "Absenden"}
+        {pending ? "Wird gesendet …" : "Anfrage senden"}
       </button>
       <p className="cform__status" role="status">
         {challengeFailed

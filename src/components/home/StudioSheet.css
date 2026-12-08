@@ -1,12 +1,15 @@
 /*
- * Hero: the first studio photo edge to edge, filling the rest of the first
- * screen, never taller than the photo's own 3:2. --studio-sheet-above is the
- * height of the wordmark and header above it. Measured: 240 px at 1440 and
- * 768 wide, 270 px at 390 (the header chips wrap). Update it if the header
- * changes.
+ * Hero: the first studio photo edge to edge, filling the first screen short
+ * of a peek, never taller than the photo's own 3:2. --studio-sheet-above is
+ * the height of the wordmark and header above it. Measured: 240 px at 1440
+ * and 768 wide, 270 px at 390 (the header chips wrap). Update it if the
+ * header changes. --studio-sheet-peek is how much of the first screen is left
+ * below the photo: enough for the gap and the first row of section-title
+ * chips, so the page shows there is more below.
  */
 .studio-sheet {
   --studio-sheet-above: 240px;
+  --studio-sheet-peek: 170px;
 }
 
 .studio-sheet__hero {
@@ -15,18 +18,27 @@
 }
 
 .studio-sheet__hero .lb-thumb__image {
-  height: clamp(360px, calc(100svh - var(--studio-sheet-above)), 66.667vw);
+  height: clamp(
+    360px,
+    calc(100svh - var(--studio-sheet-above) - var(--studio-sheet-peek)),
+    66.667vw
+  );
   object-fit: cover;
 }
 
 @media (max-width: 720px) {
   .studio-sheet {
     --studio-sheet-above: 270px;
+    --studio-sheet-peek: 150px;
   }
 
   /* A portrait-leaning crop, so the hero still fills the screen. */
   .studio-sheet__hero .lb-thumb__image {
-    height: clamp(360px, calc(100svh - var(--studio-sheet-above)), 125vw);
+    height: clamp(
+      360px,
+      calc(100svh - var(--studio-sheet-above) - var(--studio-sheet-peek)),
+      125vw
+    );
   }
 }
 
@@ -100,9 +112,20 @@
   }
 }
 
-/* The one link on to the full sheet. */
+/* The one link on to the full sheet, set large like the tour cue
+   (.film__cue). The rising fill (::after) takes the same padding so its
+   label sits exactly over the resting one. */
 .studio-sheet__more {
   margin: clamp(32px, 5vh, 56px) 0 0;
+}
+
+.studio-sheet__more .chip,
+.studio-sheet__more a.chip:not([href="#"])::after {
+  min-height: 0;
+  padding: 0.24em 0.45em 0.28em 0.32em;
+  font-size: var(--type-lead);
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 /* The remaining photos, flush: two large, then three. */

@@ -8,9 +8,11 @@ import {
   BackSide,
   Box3,
   BoxGeometry,
-  BufferAttribute,
+  InstancedMesh,
+  Matrix4,
   Color,
   ConeGeometry,
+  CylinderGeometry,
   DoubleSide,
   FrontSide,
   HalfFloatType,
@@ -24,7 +26,6 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
-  SphereGeometry,
   Texture,
   TextureLoader,
   Vector2,
@@ -153,7 +154,11 @@ const fogChunk = `
 
 const cardShader = {
   vertexShader: `varying vec2 vUv; varying vec3 vView;
-    void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vView = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    void main(){ vUv = uv; vec4 local = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+        local = instanceMatrix * local;
+      #endif
+      vec4 mv = modelViewMatrix * local; vView = mv.xyz; gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `${samplers}
     uniform vec3 weights[7]; uniform vec3 albedo; uniform vec3 photo; uniform float look; uniform vec3 glow; uniform float opacity;
     uniform vec3 fogColour; uniform float fogNear; uniform float fogFar;
@@ -366,10 +371,8 @@ export async function createStage(
     });
   }
   const curtains: { node: Object3D; x: number; width: number }[] = [];
-  const kitchenCurtains: Object3D[] = [];
   for (const node of model.children) {
-    if (node.name.startsWith("Kitchen_molton")) kitchenCurtains.push(node);
-    else if (node.name.includes("molton")) {
+    if (node.name.startsWith("Pleated_black_molton")) {
       const box = new Box3().setFromObject(node);
       const centre = box.getCenter(new Vector3());
       node.traverse((object) => {
@@ -384,115 +387,83 @@ export async function createStage(
   const stool = model.children.find((node) => node.name.startsWith("Stool"));
   scene.add(model);
 
-  // Loose furniture borrows the floor's light: its UVs point into the floor's part of the atlas.
-  const [a, b, , d] = meta.floor;
-  const along = (p: typeof a, q: typeof a, x: number, z: number) =>
-    Math.abs(q.x - p.x) > 0.01
-      ? (x - p.x) / (q.x - p.x)
-      : (z - p.z) / (q.z - p.z);
-  const floorUv = (x: number, z: number) => {
-    const s = along(a, b, x, z);
-    const t = along(a, d, x, z);
-    return [
-      a.u + s * (b.u - a.u) + t * (d.u - a.u),
-      1 - (a.v + s * (b.v - a.v) + t * (d.v - a.v)),
-    ];
-  };
-  // The event: one long table with twelve seats on the shooting floor, and
-  // five lamps along it. The furniture borrows the floor's light.
+  // Use the kitchen's bent-beech chair, including its baked wood and metal detail.
+  const event = new Object3D();
   const eventOpacity = { value: 0 };
-  const furniture = (colour: string) =>
-    new ShaderMaterial({
+  const chair = model.getObjectByName("Bent_beech_chair_1")!;
+  const centre = new Box3().setFromObject(chair).getCenter(new Vector3());
+  const centreChair = new Matrix4().makeTranslation(-centre.x, 0, -centre.z);
+  const faceWall = new Matrix4().makeRotationY(-Math.PI / 2);
+  chair.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const source = part.material as ShaderMaterial;
+    const material = new ShaderMaterial({
       ...cardShader,
       transparent: true,
-      uniforms: {
-        ...cardUniforms,
-        ...fog,
-        albedo: { value: new Color(colour) },
-        photo: { value: new Color(colour) },
-        glow: { value: new Color(0) },
-        opacity: eventOpacity,
-      },
+      uniforms: { ...source.uniforms, opacity: eventOpacity },
     });
-  const cloth = furniture("#ecece8");
-  const seat = furniture("#3a3a38");
-  const event = new Object3D();
-  function piece(
-    size: [number, number, number],
-    at: [number, number, number],
-    material: ShaderMaterial,
-  ) {
-    const geometry = new BoxGeometry(...size);
-    const position = geometry.getAttribute("position");
-    const uv = new Float32Array(position.count * 2);
-    for (let i = 0; i < position.count; i++)
-      uv.set(
-        floorUv(at[0] + position.getX(i), at[2] + position.getZ(i)),
-        i * 2,
-      );
-    geometry.setAttribute("uv", new BufferAttribute(uv, 2));
-    const mesh = new Mesh(geometry, material);
-    mesh.position.set(...at);
-    event.add(mesh);
-  }
-  const table = { x: -3.5, z: 0.1, length: 5.6, width: 0.9, height: 0.74 };
-  piece(
-    [table.length, 0.04, table.width],
-    [table.x, table.height, table.z],
-    cloth,
-  );
-  for (const side of [-1, 1])
-    piece(
-      [0.06, table.height - 0.04, table.width * 0.7],
-      [
-        table.x + side * table.length * 0.42,
-        (table.height - 0.04) / 2,
-        table.z,
-      ],
-      seat,
-    );
-  for (const side of [-1, 1])
-    for (let i = 0; i < 6; i++) {
-      const x = table.x - table.length / 2 + ((i + 0.5) * table.length) / 6;
-      const z = table.z + side * (table.width / 2 + 0.3);
-      piece([0.42, 0.45, 0.42], [x, 0.225, z], seat);
-      piece([0.42, 0.4, 0.05], [x, 0.65, z + side * 0.2], seat);
+    const seats = new InstancedMesh(part.geometry, material, 30);
+    for (let row = 0; row < 5; row++) {
+      for (let seat = 0; seat < 6; seat++) {
+        // Two blocks of three with a central aisle.
+        const z = (seat - 2.5) * 0.65 + (seat < 3 ? -0.38 : 0.38);
+        const place = new Matrix4().makeTranslation(-4.9 + row * 1.02, 0, z);
+        seats.setMatrixAt(
+          row * 6 + seat,
+          place
+            .multiply(faceWall)
+            .multiply(centreChair)
+            .multiply(part.matrixWorld),
+        );
+      }
     }
-  scene.add(event);
-
-  // The lamps on the table: a glowing globe and its pool of warm light, on
-  // the cloth and on the floor around the table.
-  const lanterns = new Object3D();
-  const lanternMaterial = new MeshBasicMaterial({
-    color: "#000000",
-    fog: false,
+    event.add(seats);
   });
-  const poolMaterial = new ShaderMaterial({
+  // A short-throw projector on a low stand ahead of the first row.
+  const housing = new MeshBasicMaterial({
+    color: "#484641",
+    transparent: true,
+  });
+  const lensGlass = new MeshBasicMaterial({
+    color: "#fff1ce",
+    transparent: true,
+  });
+  const projector = new Object3D();
+  projector.position.set(-5.95, 0, 0);
+  const foot = new Mesh(new BoxGeometry(0.42, 0.045, 0.44), housing);
+  foot.position.y = 0.025;
+  const post = new Mesh(new CylinderGeometry(0.035, 0.035, 0.81, 12), housing);
+  post.position.y = 0.45;
+  const body = new Mesh(new BoxGeometry(0.34, 0.15, 0.48), housing);
+  body.position.y = 0.93;
+  const lens = new Mesh(
+    new CylinderGeometry(0.056, 0.056, 0.045, 20),
+    lensGlass,
+  );
+  lens.rotation.z = Math.PI / 2;
+  lens.position.set(-0.18, 0.95, 0.13);
+  projector.add(foot, post, body, lens);
+  event.add(projector);
+
+  // Add a soft pool of projected light to the bare wall.
+  const wallLight = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    uniforms: { strength: { value: 0 } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float strength; varying vec2 vUv;
-      void main(){ float d = clamp(length(vUv - 0.5) * 2.0, 0.0, 1.0); float fall = pow(1.0 - d, 2.4);
-        gl_FragColor = vec4(vec3(1.0, 0.62, 0.3) * fall * strength, 1.0); }`,
+    uniforms: { opacity: eventOpacity },
+    vertexShader: `varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; uniform float opacity;
+      void main(){
+        float falloff = 1.0 - smoothstep(0.12, 1.0, length(2.0 * vUv - 1.0));
+        gl_FragColor = vec4(vec3(0.54, 0.49, 0.38), 0.55 * falloff * opacity);
+      }`,
   });
-  for (let i = 0; i < 5; i++) {
-    const x = table.x - table.length / 2 + ((i + 0.5) * table.length) / 5;
-    const globe = new Mesh(new SphereGeometry(0.09, 20, 12), lanternMaterial);
-    globe.position.set(x, table.height + 0.13, table.z);
-    for (const [size, y] of [
-      [1.5, table.height + 0.024],
-      [4.2, 0.022],
-    ]) {
-      const pool = new Mesh(new PlaneGeometry(size, size), poolMaterial);
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.set(x, y, table.z);
-      lanterns.add(pool);
-    }
-    lanterns.add(globe);
-  }
-  scene.add(lanterns);
+  const projection = new Mesh(new PlaneGeometry(2.8, 1.65), wallLight);
+  projection.rotation.y = Math.PI / 2;
+  projection.position.set(-6.88, 1.85, 0);
+  event.add(projection);
+  scene.add(event);
 
   const groundMaterial = new ShaderMaterial({
     ...groundShader,
@@ -650,9 +621,6 @@ export async function createStage(
     softboxGlow.set("#ffe6c4").multiplyScalar(6 * now.set);
     setOpacity.value = now.set;
     for (const node of props) node.visible = now.set > 0.004;
-    lanterns.visible = now.event > 0.01;
-    lanternMaterial.color.set("#ffb060").multiplyScalar(7 * now.event);
-    poolMaterial.uniforms.strength.value = 0.9 * now.event;
     beam.visible = now.spot > 0.002;
     glowMaterial.color
       .copy(fogColour)
@@ -669,13 +637,9 @@ export async function createStage(
       node.position.x = MathUtils.lerp(x, shutX, now.molton);
       node.scale.x = MathUtils.lerp(1, shutWidth / width, now.molton);
     });
-    for (const node of kitchenCurtains) {
-      node.visible = now.molton > 0.01;
-      node.scale.x = Math.max(0.02, now.molton);
-    }
-    eventOpacity.value = now.event;
+    eventOpacity.value = housing.opacity = lensGlass.opacity = now.event;
     event.visible = now.event > 0.01;
-    // The stool stands where the set and the table go.
+    // The stool stands on the shooting floor.
     if (stool) stool.visible = Math.max(now.event, now.set) < 0.5;
     glowStrength =
       0.3 +

@@ -65,6 +65,7 @@ jobs:
           known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           host: ${{ vars.DEPLOY_HOST }}
       - name: Deploy the commit unless main has moved on
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,9 +74,17 @@ jobs:
           tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [[ "$tip" != "$GITHUB_SHA" ]]; then
             echo "::notice::Skipping $GITHUB_SHA: main is now at $tip"
+            echo "superseded_by=$tip" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git archive "$GITHUB_SHA" | server-ssh "deploy $GITHUB_SHA"
+          git archive "$GITHUB_SHA" | server-ssh "deploy $GITHUB_SHA" 2>&1 | tee "$RUNNER_TEMP/vps-release.log"
+      - name: Summarize the VPS release
+        if: always()
+        env:
+          OPERATION: deploy
+          OUTCOME: ${{ steps.release.outcome }}
+          SUPERSEDED_BY: ${{ steps.release.outputs.superseded_by }}
+        run: node scripts/ci/vps-release-summary.mjs "$RUNNER_TEMP/vps-release.log" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH credentials
         if: always()
         run: rm -f -- "$RUNNER_TEMP/deploy_key" "$RUNNER_TEMP/known_hosts" "$RUNNER_TEMP/server-ssh"
