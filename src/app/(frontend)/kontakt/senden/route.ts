@@ -2,12 +2,9 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import config from "@payload-config";
 import { getPayload } from "payload";
-import {
-  contactEmail,
-  contactFields,
-  contactTurnstileAction,
-} from "@/lib/contact";
+import { contactTurnstileAction } from "@/lib/contact";
 import { getContactConfig } from "@/lib/contact-config";
+import { prepareContactEmail } from "@/lib/contact-inquiry";
 
 const allowedHosts = new Set([
   "studiouto.maji.studio",
@@ -127,35 +124,6 @@ async function readBody(
   }
 }
 
-function prepareEmail(body: Record<string, unknown>) {
-  const lines: string[] = [];
-  let replyTo = "";
-  for (const { name, label, limit, required } of contactFields) {
-    const raw = body[name] ?? "";
-    if (typeof raw !== "string" || raw.length > limit) return null;
-    const value = raw.trim();
-    if (required && !value) return null;
-    if (name === "email") replyTo = value;
-    if (value) lines.push(`${label}: ${value}`);
-  }
-
-  // Reply-To must be a bare mailbox, with no display name or address-list syntax.
-  if (
-    !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(
-      replyTo,
-    )
-  ) {
-    return null;
-  }
-
-  return {
-    to: contactEmail,
-    replyTo,
-    subject: "[Studio Uto] Website-Anfrage",
-    text: lines.join("\n\n"),
-  };
-}
-
 export async function POST(request: Request) {
   const settings = getContactConfig();
   if (!settings) return result(503, unavailable);
@@ -170,10 +138,11 @@ export async function POST(request: Request) {
 
   const body = await readBody(request);
   if (!body) return result(400, invalidInput);
-  const success = "Danke, deine Nachricht wurde gesendet.";
+  const success =
+    "Danke für deine Anfrage. Wir prüfen sie und melden uns bei dir.";
   if (typeof body.website === "string" && body.website.trim())
     return result(200, success);
-  const email = prepareEmail(body);
+  const email = prepareContactEmail(body);
   if (!email) return result(400, invalidInput);
 
   const token = body.turnstileToken;

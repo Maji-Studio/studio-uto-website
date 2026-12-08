@@ -5,7 +5,7 @@ export const contactMessageField = {
   name: "nachricht",
   label: "Nachricht",
   limit: 4000,
-  required: true,
+  required: false,
 } as const;
 
 export const contactInputFields = [
@@ -18,22 +18,6 @@ export const contactInputFields = [
     autoComplete: "name",
   },
   {
-    name: "firma",
-    label: "Firma",
-    limit: 160,
-    required: false,
-    type: "text",
-    autoComplete: "organization",
-  },
-  {
-    name: "adresse",
-    label: "Adresse",
-    limit: 200,
-    required: false,
-    type: "text",
-    autoComplete: "street-address",
-  },
-  {
     name: "email",
     label: "E-Mail",
     limit: 254,
@@ -43,7 +27,7 @@ export const contactInputFields = [
   },
   {
     name: "telefon",
-    label: "Telefon",
+    label: "Handynummer",
     limit: 60,
     required: false,
     type: "tel",
@@ -51,4 +35,58 @@ export const contactInputFields = [
   },
 ] as const;
 
-export const contactFields = [...contactInputFields, contactMessageField];
+export const contactBillingFields = [
+  {
+    name: "firma",
+    label: "Firma/Produktion",
+    limit: 160,
+    required: false,
+    type: "text",
+    autoComplete: "billing organization",
+  },
+  {
+    name: "strasse",
+    label: "Strasse",
+    limit: 160,
+    required: true,
+    type: "text",
+    autoComplete: "off",
+  },
+  {
+    name: "hausnummer",
+    label: "Hausnummer",
+    limit: 24,
+    required: true,
+    type: "text",
+    autoComplete: "off",
+  },
+  {
+    name: "plz",
+    label: "Postleitzahl",
+    limit: 20,
+    required: true,
+    type: "text",
+    autoComplete: "billing postal-code",
+  },
+  {
+    name: "ort",
+    label: "Stadt",
+    limit: 120,
+    required: true,
+    type: "text",
+    autoComplete: "billing address-level2",
+  },
+] as const;
+
+export const contactDateOptions = [
+  { value: "konkret", label: "Konkreter Termin" },
+  { value: "flexibel", label: "Flexibler Zeitraum" },
+  { value: "offen", label: "Noch offen" },
+] as const;
+
+export const contactDurationOptions = [
+  { value: "halber-tag", label: "Ein halber Tag", days: 1 },
+  { value: "ein-tag", label: "1 Tag", days: 1 },
+  { value: "zwei-tage", label: "2 Tage am Stück", days: 2 },
+  { value: "mehrere-tage", label: "Mehr als 2 Tage", days: null },
+] as const;
