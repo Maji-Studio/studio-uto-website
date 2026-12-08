@@ -256,9 +256,10 @@ TOTAL_STAGES=13
 banner "Studio Uto: production server"
 
 stage "Check tools and sign-ins"
-for tool in op gh ssh ssh-keygen ssh-keyscan age-keygen openssl git dig curl; do
+for tool in node op gh ssh ssh-keygen ssh-keyscan age-keygen openssl git dig curl; do
   if command -v "$tool" >/dev/null 2>&1; then say "✓ $tool"; else warn "$tool is missing; install it (age-keygen: brew install age), then re-run"; exit 1; fi
 done
+node --input-type=module -e 'import "./scripts/env-tpl-utils.ts"' || { warn "Install Node 24.22.1 or newer for the environment sync."; exit 1; }
 op whoami >/dev/null 2>&1 || { step "Sign in to 1Password first: eval \$(op signin)"; exit 1; }
 gh auth status >/dev/null 2>&1 || { step "Sign in to GitHub first: gh auth login"; exit 1; }
 say "All tools ready, signed in to 1Password and GitHub."

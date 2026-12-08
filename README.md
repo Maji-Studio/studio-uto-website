@@ -48,7 +48,7 @@ Existing editors and admins can sign in at `/admin/` using their verified Google
 
 1. Create a Google OAuth **Web application** client. Register the exact redirect URI for each environment, including the trailing slash. Locally it is `http://localhost:3060/api/users/oauth/google/callback/`. In production use `https://<public-host>/api/users/oauth/google/callback/`, with the host from `NEXT_PUBLIC_SERVER_URL`.
 2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_GOOGLE_WORKSPACE_DOMAIN` in the matching Studio Uto 1Password item. The domain is the Workspace domain Google reports for staff accounts. All three fields are optional as a group.
-3. Run `pnpm env:local` locally and restart the dev server. In production, sync the server environment with the existing setup script and restart the app. Removing a Google field and repeating the sync disables the button and endpoints.
+3. Run `pnpm env:local` locally and restart the dev server. In production, first copy any VPS-only Turnstile keys into the production 1Password item. The setup script replaces the server environment from that item and restarts the app. Removing a Google field and repeating the sync disables the button and endpoints.
 
 ### Editing content over MCP
 
@@ -81,7 +81,7 @@ Payload sends all mail through the adapter in `src/payload/email.ts`, including 
 
 `RESEND_API_KEY` picks Resend, otherwise `SMTP_HOST` picks SMTP. Production refuses to start with neither. Both need `EMAIL_FROM_ADDRESS`. `EMAIL_FROM_NAME` defaults to "Studio Uto". The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`.
 
-The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` with the production secrets and add them to the VPS runtime environment (`/srv/studio-uto/shared/.env`). Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
+The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the `studio-uto-website env production` 1Password item. The production environment sync includes both fields in `/srv/studio-uto/shared/.env`. Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
 
 The tests start their own Mailpit and skip that suite when the binary is missing. CI installs it and fails if the suite was skipped.
 

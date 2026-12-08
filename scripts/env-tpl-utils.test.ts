@@ -18,6 +18,7 @@ describe("environment templates", () => {
       "GOOGLE_CLIENT_SECRET",
       "AUTH_GOOGLE_WORKSPACE_DOMAIN",
     ];
+    const turnstileFields = ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"];
     const production = parseTemplate();
     const local = parseTemplate(".env.local.tpl");
     expect(production.map(({ name }) => name)).toEqual([
@@ -29,6 +30,7 @@ describe("environment templates", () => {
       "EMAIL_FROM_ADDRESS",
       "EMAIL_FROM_NAME",
       ...googleFields,
+      ...turnstileFields,
     ]);
     expect(local.map(({ name }) => name)).toEqual([
       "DATABASE_URI",
@@ -56,6 +58,7 @@ describe("environment templates", () => {
         ...REQUIRED_PRODUCTION_VARS,
         "EMAIL_FROM_NAME",
         ...googleFields,
+        ...turnstileFields,
       ]),
     );
     expect(templateOpFieldNames(".env.local.tpl")).toEqual(
@@ -69,7 +72,7 @@ describe("environment templates", () => {
         /op:\/\/[^/]+\/([^/]+)\//g,
       );
       expect([...refs].map((match) => match[1])).toEqual(
-        Array(file === ".env.tpl" ? 10 : 6).fill(`${ITEM_PREFIX} ${item}`),
+        Array(file === ".env.tpl" ? 12 : 6).fill(`${ITEM_PREFIX} ${item}`),
       );
     }
   });
