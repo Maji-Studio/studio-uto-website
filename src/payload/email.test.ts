@@ -28,6 +28,7 @@ describe("email adapter selection", () => {
     await expect(
       adapter.sendEmail({
         to: "recipient@example.test",
+        replyTo: "visitor@example.test",
         subject: "Test",
         html: "<p>Test</p>",
       }),
@@ -47,6 +48,7 @@ describe("email adapter selection", () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({
       from: "Studio Uto <website@studio-uto.test>",
       to: "recipient@example.test",
+      reply_to: "visitor@example.test",
       subject: "Test",
       html: "<p>Test</p>",
     });

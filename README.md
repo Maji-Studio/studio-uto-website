@@ -73,6 +73,8 @@ Payload sends all mail through the adapter in `src/payload/email.ts`, including 
 
 `RESEND_API_KEY` picks Resend, otherwise `SMTP_HOST` picks SMTP. Production refuses to start with neither. Both need `EMAIL_FROM_ADDRESS`. `EMAIL_FROM_NAME` defaults to "Studio Uto". The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`.
 
+The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` with the production secrets and add them to the VPS runtime environment (`/srv/studio-uto/shared/.env`). Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
+
 The tests start their own Mailpit and skip that suite when the binary is missing. CI installs it and fails if the suite was skipped.
 
 ## Environments and secrets

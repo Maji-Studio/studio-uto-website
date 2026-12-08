@@ -1,0 +1,13 @@
+.equipment-page {
+  block-size: 100vh;
+  block-size: 100dvh;
+}
+
+.equipment-page__catalog {
+  display: block;
+  flex: 1 1 0;
+  min-block-size: 16rem;
+  inline-size: 100%;
+  margin-block-start: var(--space-top);
+  border: 0;
+}

@@ -64,8 +64,11 @@ prefix="s3://$DO_BACKUP_SPACE_NAME/studio-uto/backups/"
 object="$prefix$name.age"
 log "Uploading $name.age"
 s3cmd --config "$config" --no-progress put "$work/$name.age" "$object"
-s3cmd --config "$config" info "$object" > "$work/object-info"
-remote_size=$(awk '/^[[:space:]]*File size:/ { print $3 }' "$work/object-info")
+# ls reads the object listing only. info also reads bucket policy, CORS and ACL,
+# which a key limited to one bucket's objects is refused. ls matches by prefix,
+# so take the size from the line whose key is exactly this object.
+s3cmd --config "$config" ls "$object" > "$work/object-info"
+remote_size=$(awk -v object="$object" '$NF == object { print $3 }' "$work/object-info")
 local_size=$(stat -c %s "$work/$name.age")
 [[ "$remote_size" == "$local_size" ]] || die 'Uploaded object size does not match the encrypted archive'
 

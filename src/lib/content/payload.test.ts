@@ -301,7 +301,10 @@ it("maps settings without leaking document and nested row IDs", () => {
       instagramHandle: "@studio",
     },
     address: { name: "Atelier", street: "Flüelastrasse 16", city: "Zürich" },
-    primaryNav: [{ label: "Studio", href: "/", external: false, id: "row" }],
+    primaryNav: [
+      { label: "Studio", href: "/", external: false, id: "row" },
+      { label: "Equipment", href: "#", id: "equipment" },
+    ],
     socials: [
       { label: "Instagram", href: "https://example.test", external: true },
     ],
@@ -312,10 +315,21 @@ it("maps settings without leaking document and nested row IDs", () => {
     description: global.description,
     contact: global.contact,
     address: global.address,
-    primaryNav: [{ label: "Studio", href: "/" }],
+    primaryNav: [
+      { label: "Studio", href: "/" },
+      { label: "Equipment", href: "/equipment/katalog/" },
+    ],
     socials: [
       { label: "Instagram", href: "https://example.test", external: true },
     ],
     beteiligte: [{ name: "Person", url: "https://example.test" }],
   });
+  expect(
+    toSiteSettings({
+      ...global,
+      primaryNav: [
+        { label: "Equipment", href: "/equipment/studio-uto-katalog.html" },
+      ],
+    }).primaryNav,
+  ).toEqual([{ label: "Equipment", href: "/equipment/katalog/" }]);
 });

@@ -44,8 +44,8 @@ export const shots: Record<ScenarioId, Shot> = {
     tall: { fit: 19, at: [0.5, 0.47] },
   },
   event: {
-    // High three-quarter view down onto the shooting floor and the table.
-    pose: { position: [7, 50, 36], target: [-3.5, 0.6, 0.2], fov: 12 },
+    // High three-quarter view over the seating rows towards the projection wall.
+    pose: { position: [27, 42, 38], target: [-3.5, 0.6, 0.2], fov: 12 },
     wide: { fit: 30, rise: 21, at: [0.63, 0.58] },
     tall: { fit: 15, rise: 36, at: [0.5, 0.52] },
   },

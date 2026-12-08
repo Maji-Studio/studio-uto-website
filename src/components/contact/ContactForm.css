@@ -129,6 +129,24 @@
   clip-path: inset(0 0 0 0);
 }
 
+.cform__submit:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.cform__submit:disabled::after {
+  display: none;
+}
+
+.cform__challenge > iframe {
+  margin-top: var(--space-chip);
+}
+
+.cform__email {
+  font-size: var(--type-chip);
+  text-decoration: underline;
+}
+
 .cform__status {
   margin: 0.9em 0 0;
   min-height: 1.2em;

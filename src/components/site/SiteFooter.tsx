@@ -8,7 +8,7 @@ import "./SiteFooter.css";
 function footerLinks(settings: SiteSettings): NavItem[] {
   const { contact, address } = settings;
   return [
-    // "#" marks a page that does not exist yet (Equipment).
+    // Skip navigation placeholders in the footer.
     ...settings.primaryNav.filter((n) => n.href !== "#"),
     { label: "Studio Tour", href: "/studio-3d/" },
     ...settings.socials,
