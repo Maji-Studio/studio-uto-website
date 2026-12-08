@@ -17,7 +17,7 @@ export interface Channels {
   warm: number;
   /** The film set in front of the shooting wall, with its own two lamps, 0–1. */
   set: number;
-  /** The long table set for an event on the shooting floor instead of the stool, 0–1. */
+  /** Screening seats and projector on the shooting floor, 0–1. */
   event: number;
   /** Colour of the haze and the ground. */
   fog: string;
@@ -97,7 +97,7 @@ export const scenarios: Scenario[] = [
   {
     id: "event",
     label: "Event",
-    line: "Eine lange Tafel, zwölf Plätze.",
+    line: "Ein Projektor, dreissig Plätze.",
     dark: true,
     channels: {
       sun: 0,
