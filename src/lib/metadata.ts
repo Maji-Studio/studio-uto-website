@@ -8,7 +8,13 @@ import { getSiteSettings } from "@/lib/content";
  * NEXT_PUBLIC_SERVER_URL to the live domain (no www) before the build.
  */
 export function siteUrl(): URL {
-  return new URL(process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3060");
+  const url = process.env.NEXT_PUBLIC_SERVER_URL;
+  if (!url && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "NEXT_PUBLIC_SERVER_URL is not set: canonical URLs would point to localhost",
+    );
+  }
+  return new URL(url || "http://localhost:3060");
 }
 
 /** Absolute URL for a site path ("/kontakt/" → "https://studio-uto.ch/kontakt/"). */

@@ -11,7 +11,7 @@ export default function LocalBusinessJsonLd({
 }: {
   settings: SiteSettings;
 }) {
-  const { name, description, contact, address, socials } = settings;
+  const { name, description, contact, address } = settings;
   // "8048 Zürich" → postal code + locality.
   const [, postalCode, locality] = address.city.match(/^(\d{4})\s+(.+)$/) ?? [];
   const data = {
@@ -31,7 +31,7 @@ export default function LocalBusinessJsonLd({
         : { addressLocality: address.city }),
       addressCountry: "CH",
     },
-    sameAs: socials.filter((s) => s.external).map((s) => s.href),
+    sameAs: [contact.instagram],
   };
   return (
     <script
