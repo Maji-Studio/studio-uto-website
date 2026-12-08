@@ -45,7 +45,7 @@ Slide rows, in order:
 |---|---|---|---|
 | `ink` | #0A0A0A | `var(--color-ink)` | text, rules, dark slides |
 | `paper` | #FFFFFF | `var(--color-paper)` | white slides |
-| `ground` | #A9A9A6 | `var(--color-ground)` | grey slides. The contact page uses `#b0b0b0` via a page-specific `--color-paper` override. |
+| `ground` | #A9A9A6 | `var(--color-ground)` | grey slides. The contact page uses `#b9b9b9` via a page-specific `--color-paper` override. |
 | `ink-soft` | #2C2C2A | `var(--color-ink-soft)` | list items, form labels |
 | `muted` | #6B6B68 | `var(--color-muted)` | section numbers, subtitles |
 | `chip` | #111111 | `var(--color-chip)` | chip and number fields |

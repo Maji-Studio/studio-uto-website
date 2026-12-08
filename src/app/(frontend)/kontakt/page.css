@@ -1,5 +1,5 @@
 body:has(.kontakt) {
-  --color-paper: #b0b0b0;
+  --color-paper: #b9b9b9;
   background: var(--color-paper);
 }
 
