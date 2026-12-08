@@ -403,7 +403,11 @@ op_upsert "$PROD_ITEM" \
   "NEXT_PUBLIC_SERVER_URL=https://$DOMAIN" \
   "MEDIA_DIR=$ROOT_DIR/shared/media"
 unset PAYLOAD_SECRET
-inject_shared .env.tpl .env
+# Exclude optional references absent from this production item before op inject.
+production_template=$(node scripts/production-env-template.mjs)
+production_env=$(printf '%s\n' "$production_template" | op inject)
+printf '%s\n' "$production_env" | upload_shared .env 600
+unset production_env production_template
 if as_uto "test -L $ROOT_DIR/current"; then
   as_uto "sudo -n /usr/bin/systemctl restart studio-uto.service" && say "✓ Restarted the app with the new values."
 fi

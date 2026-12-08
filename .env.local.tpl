@@ -9,3 +9,8 @@ EMAIL_FROM_ADDRESS=website@studio-uto.test
 EMAIL_FROM_NAME="Studio Uto"
 # Optional absolute upload directory; defaults to the repo-root media/.
 # MEDIA_DIR=/srv/studio-uto/shared/media
+
+# Optional Google Workspace sign-in for the CMS. Set all three to enable it.
+GOOGLE_CLIENT_ID="op://Environment Variables/studio-uto-website env local/GOOGLE_CLIENT_ID"
+GOOGLE_CLIENT_SECRET="op://Environment Variables/studio-uto-website env local/GOOGLE_CLIENT_SECRET"
+AUTH_GOOGLE_WORKSPACE_DOMAIN="op://Environment Variables/studio-uto-website env local/AUTH_GOOGLE_WORKSPACE_DOMAIN"
