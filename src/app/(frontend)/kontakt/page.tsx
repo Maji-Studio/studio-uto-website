@@ -1,8 +1,11 @@
+import { connection } from "next/server";
 import Logo from "@/components/home/Logo";
 import SiteHeader from "@/components/home/SiteHeader";
 import ContactForm from "@/components/contact/ContactForm";
 import SiteFooter from "@/components/site/SiteFooter";
 import { getSiteSettings } from "@/lib/content";
+import { contactEmail } from "@/lib/contact";
+import { getContactConfig } from "@/lib/contact-config";
 import { pageMetadata } from "@/lib/metadata";
 
 import "./page.css";
@@ -20,7 +23,9 @@ export const generateMetadata = () =>
  * logo's open counters show the same grey, not a sliver of white.
  */
 export default async function KontaktPage() {
+  await connection();
   const settings = await getSiteSettings();
+  const contact = getContactConfig();
 
   return (
     <main id="content" className="page kontakt">
@@ -49,7 +54,13 @@ export default async function KontaktPage() {
         {/* Right column: the booking form, then the studio address. */}
         <div className="kontakt__contact">
           <h2 className="visually-hidden">Anfrage senden</h2>
-          <ContactForm email={settings.contact.email} />
+          {contact ? (
+            <ContactForm siteKey={contact.siteKey} />
+          ) : (
+            <a className="cform__email" href={`mailto:${contactEmail}`}>
+              {contactEmail}
+            </a>
+          )}
 
           <address className="kontakt__address">
             <span>{settings.address.name}</span>
