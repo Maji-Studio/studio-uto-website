@@ -22,6 +22,7 @@ type Turnstile = {
       action: string;
       language: string;
       size: "compact";
+      theme: "dark";
       appearance: "interaction-only";
       "response-field": false;
       callback: (token: string) => void;
@@ -84,6 +85,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       action: contactTurnstileAction,
       language: "de",
       size: "compact",
+      theme: "dark",
       appearance: "interaction-only",
       "response-field": false,
       callback: (verifiedToken) => {

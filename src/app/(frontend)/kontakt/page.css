@@ -1,6 +1,6 @@
 body:has(.kontakt) {
-  --color-paper: var(--color-ground);
-  background: var(--color-ground);
+  --color-paper: #b0b0b0;
+  background: var(--color-paper);
 }
 
 /*
