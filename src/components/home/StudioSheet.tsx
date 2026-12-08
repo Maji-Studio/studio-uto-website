@@ -20,7 +20,7 @@ import "./StudioSheet.css";
 /**
  * The short sheet: one or two lines from each /information/ section. A section
  * whose source lines are missing is left out. The one way on to the full sheet
- * is the "Alle Informationen" chip below it.
+ * is the "Mehr Informationen" chip below it, set as large as the tour cue.
  */
 function shortSections(sections: StudioSection[]): StudioSection[] {
   const blocks = (id: string) =>
@@ -98,9 +98,10 @@ export default function StudioSheet({
         <a
           className="chip"
           href="/information/"
-          data-label="Alle Informationen"
+          aria-label="Mehr Informationen"
+          data-label="Mehr Informationen →"
         >
-          Alle Informationen
+          Mehr Informationen →
         </a>
       </p>
 

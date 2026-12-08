@@ -194,7 +194,7 @@ export const sections: SeedSection[] = [
   },
   {
     anchor: "buchung",
-    title: "Buchung & Kontakt",
+    title: "Jetzt anfragen",
     navLabel: "Buchung",
     blocks: [
       {
