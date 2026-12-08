@@ -184,6 +184,9 @@ export async function POST(request: Request) {
   } catch {
     // Provider errors may contain message content or addresses.
     console.error("Contact form: mail transport failed");
-    return result(502, unavailable);
+    return result(
+      502,
+      "Der Maildienst konnte deine Anfrage gerade nicht annehmen. Bitte schreib uns direkt per E-Mail.",
+    );
   }
 }
