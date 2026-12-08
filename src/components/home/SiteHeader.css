@@ -34,16 +34,156 @@
   justify-content: flex-end;
 }
 
+/* ── Phones: one row and a menu sheet ─────────────────────────────── */
+
+.site-header__bar,
+.site-menu {
+  display: none;
+}
+
+/* The bar replaces the three groups only where the popover works; older
+   browsers keep the stacked chips below. */
 @media (max-width: 720px) {
-  .site-header {
-    grid-template-columns: 1fr;
+  @supports selector(:popover-open) {
+    .site-header {
+      display: flex;
+    }
+
+    .site-header__group {
+      display: none;
+    }
+
+    .site-header__bar {
+      display: flex;
+      flex: 1;
+      justify-content: space-between;
+      gap: var(--space-chip);
+    }
   }
 
-  .site-header__meta,
-  .site-header__nav,
-  .site-header__socials {
-    justify-self: stretch;
-    max-width: none;
-    justify-content: flex-start;
+  @supports not selector(:popover-open) {
+    .site-header {
+      grid-template-columns: 1fr;
+    }
+
+    .site-header__meta,
+    .site-header__nav,
+    .site-header__socials {
+      justify-self: stretch;
+      max-width: none;
+      justify-content: flex-start;
+    }
+  }
+}
+
+/* "Menü" and "Schliessen": visible fields stay chip-sized, the tap area
+   is 44px tall. */
+.site-header__menu,
+.site-menu__close {
+  position: relative;
+  min-width: 0;
+  gap: 0.5em;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.site-header__menu::before,
+.site-menu__close::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+.site-menu {
+  --menu-ease: cubic-bezier(0.7, 0, 0.2, 1);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  /* The top row sits where the page's own chip row starts. */
+  padding: calc(clamp(6px, 1vh, 12px) + 10px) var(--page-pad)
+    calc(var(--page-pad) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  flex-direction: column;
+  gap: var(--space-chip);
+  /* Rises from the bottom like the chip fill and the page transition, and
+     drops back the same way. Page names ride with the sheet. */
+  clip-path: inset(100% 0 0 0);
+  transition:
+    clip-path 800ms var(--menu-ease),
+    display 800ms allow-discrete,
+    overlay 800ms allow-discrete;
+}
+
+.site-menu:popover-open {
+  display: flex;
+  clip-path: inset(0);
+}
+
+@starting-style {
+  .site-menu:popover-open {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* The page behind stays put while the menu is open. */
+html:has(.site-menu:popover-open) {
+  overflow: hidden;
+}
+
+.site-menu__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-chip);
+}
+
+.site-menu__date {
+  align-self: flex-start;
+}
+
+.site-menu__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+/* Page names at display size, flush left. The current page is a white
+   field, the chip language at the size of a headline. */
+.site-menu__nav a {
+  margin-left: -0.1em;
+  padding: 0 0.12em 0 0.1em;
+  font-size: clamp(2.6rem, 13vw, 4.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+
+.site-menu__nav a[aria-current="page"] {
+  background: var(--color-paper);
+}
+
+.site-menu__nav a[aria-disabled] {
+  color: var(--color-rule-ground);
+  pointer-events: none;
+}
+
+.site-menu__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-chip);
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu {
+    transition: none;
   }
 }

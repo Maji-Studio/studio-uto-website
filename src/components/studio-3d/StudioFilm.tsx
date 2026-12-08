@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import CloseIcon from "@/components/site/CloseIcon";
 import ContentImg from "@/components/site/ContentImg";
 import type { ContentImage } from "@/lib/content/types";
 
@@ -752,6 +753,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           }}
         >
           Studio Tour beenden
+          <CloseIcon />
         </button>
       ) : (
         <a
@@ -760,6 +762,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           data-label="Studio Tour beenden"
         >
           Studio Tour beenden
+          <CloseIcon />
         </a>
       )}
 

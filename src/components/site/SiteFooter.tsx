@@ -4,16 +4,13 @@ import type { NavItem, SiteSettings } from "@/lib/content/types";
 
 import "./SiteFooter.css";
 
-/** The chrome footer's labels: pages, the studio tour, socials, e-mail and the street. */
+/** The chrome footer's labels: pages, the studio tour and the socials. */
 function footerLinks(settings: SiteSettings): NavItem[] {
-  const { contact, address } = settings;
   return [
     // Skip navigation placeholders in the footer.
     ...settings.primaryNav.filter((n) => n.href !== "#"),
     { label: "Studio Tour", href: "/studio-3d/" },
     ...settings.socials,
-    { label: contact.email, href: `mailto:${contact.email}` },
-    { label: address.street, href: "/information/#anfahrt" },
   ];
 }
 

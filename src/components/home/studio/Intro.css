@@ -145,18 +145,6 @@
   }
 }
 
-/* r6's glitch: a strip of checker that bites into the label's edge. */
-.intro__fact--glitch a::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -12px;
-  width: 12px;
-  background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 6px
-    6px;
-}
-
 @media (max-width: 720px) {
   .intro__stage {
     height: max(560px, 80svh);

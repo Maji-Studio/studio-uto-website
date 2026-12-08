@@ -388,3 +388,23 @@ html.vt-swapping a.chip:not([href="#"])::after {
     animation-delay: 0ms !important;
   }
 }
+
+/* Close mark inside a chip (CloseIcon.tsx). It sits above a navigating
+   chip's rising fill and turns dark with it, so it never disappears on
+   hover. */
+.close-icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.chip:not([href="#"]):hover .close-icon {
+  color: var(--color-ink);
+}
