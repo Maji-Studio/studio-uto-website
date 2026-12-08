@@ -22,6 +22,7 @@ type Turnstile = {
       action: string;
       language: string;
       size: "compact";
+      theme: "dark";
       appearance: "interaction-only";
       "response-field": false;
       callback: (token: string) => void;
@@ -44,13 +45,15 @@ type TextField =
   | (typeof contactBillingFields)[number];
 
 function ContactField({ field }: { field: TextField }) {
+  const id = `contact-${field.name}`;
   return (
-    <label className="cform__field" data-field={field.name}>
+    <label className="cform__field" data-field={field.name} htmlFor={id}>
       <span>
         {field.label}
         {!field.required && <small> (optional)</small>}
       </span>
       <input
+        id={id}
         name={field.name}
         required={field.required}
         maxLength={field.limit}
@@ -84,6 +87,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       action: contactTurnstileAction,
       language: "de",
       size: "compact",
+      theme: "dark",
       appearance: "interaction-only",
       "response-field": false,
       callback: (verifiedToken) => {
@@ -148,13 +152,18 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
       method="post"
       onSubmit={send}
     >
-      <fieldset className="cform__section" disabled={pending}>
-        <legend>Wann passt es dir?</legend>
+      <fieldset
+        className="cform__section"
+        aria-labelledby="contact-terminart-legend"
+        disabled={pending}
+      >
+        <legend id="contact-terminart-legend">Wann passt es dir?</legend>
         <div className="cform__options">
           {contactDateOptions.map(({ value, label }) => (
-            <label key={value}>
+            <div key={value} className="cform__option">
               <input
                 type="radio"
+                id={`contact-terminart-${value}`}
                 name="terminart"
                 value={value}
                 checked={dateMode === value}
@@ -164,8 +173,13 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   setAlternativeStart("");
                 }}
               />
-              <span>{label}</span>
-            </label>
+              <label
+                className={dateMode === value ? "chip chip--active" : "chip"}
+                htmlFor={`contact-terminart-${value}`}
+              >
+                {label}
+              </label>
+            </div>
           ))}
         </div>
 
@@ -176,16 +190,17 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             aria-label="Termindaten"
           >
             <div className="cform__columns">
-              <label className="cform__field">
+              <label className="cform__field" htmlFor="contact-termin-von">
                 <span>{dateMode === "flexibel" ? "Frühestens" : "Beginn"}</span>
                 <input
+                  id="contact-termin-von"
                   type="date"
                   name="terminVon"
                   onInput={(event) => setStartDate(event.currentTarget.value)}
                   required
                 />
               </label>
-              <label className="cform__field">
+              <label className="cform__field" htmlFor="contact-termin-bis">
                 <span>
                   {dateMode === "flexibel" ? (
                     "Spätestens"
@@ -196,6 +211,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   )}
                 </span>
                 <input
+                  id="contact-termin-bis"
                   type="date"
                   name="terminBis"
                   min={startDate || undefined}
@@ -222,9 +238,13 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
 
             {dateMode === "konkret" && showAlternative && (
               <div className="cform__columns">
-                <label className="cform__field">
+                <label
+                  className="cform__field"
+                  htmlFor="contact-alternativ-von"
+                >
                   <span>Alternativer Beginn</span>
                   <input
+                    id="contact-alternativ-von"
                     type="date"
                     name="alternativVon"
                     onInput={(event) =>
@@ -233,11 +253,15 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     required
                   />
                 </label>
-                <label className="cform__field">
+                <label
+                  className="cform__field"
+                  htmlFor="contact-alternativ-bis"
+                >
                   <span>
                     Alternativ bis <small>(optional)</small>
                   </span>
                   <input
+                    id="contact-alternativ-bis"
                     type="date"
                     name="alternativBis"
                     min={alternativeStart || undefined}
@@ -248,9 +272,10 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
 
             {dateMode === "flexibel" && (
               <>
-                <label className="cform__field">
+                <label className="cform__field" htmlFor="contact-mietdauer">
                   <span>Wie lange brauchst du das Studio?</span>
                   <select
+                    id="contact-mietdauer"
                     name="mietdauer"
                     value={duration}
                     onChange={(event) => setDuration(event.currentTarget.value)}
@@ -265,9 +290,10 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   </select>
                 </label>
                 {duration === "mehrere-tage" && (
-                  <label className="cform__field">
+                  <label className="cform__field" htmlFor="contact-anzahl-tage">
                     <span>Wie viele Tage am Stück?</span>
                     <input
+                      id="contact-anzahl-tage"
                       type="number"
                       name="anzahlTage"
                       min={3}
@@ -297,11 +323,12 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
         ))}
       </fieldset>
 
-      <label className="cform__field">
+      <label className="cform__field" htmlFor="contact-nachricht">
         <span>
           {contactMessageField.label} <small>(optional)</small>
         </span>
         <textarea
+          id="contact-nachricht"
           name={contactMessageField.name}
           rows={2}
           maxLength={contactMessageField.limit}

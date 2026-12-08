@@ -45,7 +45,7 @@ Slide rows, in order:
 |---|---|---|---|
 | `ink` | #0A0A0A | `var(--color-ink)` | text, rules, dark slides |
 | `paper` | #FFFFFF | `var(--color-paper)` | white slides |
-| `ground` | #A9A9A6 | `var(--color-ground)` | grey slides, /kontakt ground |
+| `ground` | #A9A9A6 | `var(--color-ground)` | grey slides. The contact page uses `#b9b9b9` via a page-specific `--color-paper` override. |
 | `ink-soft` | #2C2C2A | `var(--color-ink-soft)` | list items, form labels |
 | `muted` | #6B6B68 | `var(--color-muted)` | section numbers, subtitles |
 | `chip` | #111111 | `var(--color-chip)` | chip and number fields |
@@ -166,7 +166,7 @@ Retired, kept only for the old decks: `Alt / Meta Bar`, `Alt / Rail`, `Alt / Row
 
 - **Wordmark:** runs edge to edge, 11 px from the page edge, with the chip row 10 px below (`SiteHeader` `margin-top`). It is at least 32 px high on screen, the smallest size on the website (`Logo.tsx`: font-size clamp minimum 40 px × line-height 0.8). Don't stretch, rotate or recolour it by hand. Only the UTO Variable width axis changes its shape.
 - **Colour:** monochrome. Uto Kobalt (`field`) appears only on deck covers and breaks, never in website layout.
-- **3D scenes:** the one exception to monochrome. A rendered 3D or motion scene may carry one saturated colour field, Kobalt included, and the page around it takes that colour for as long as the scene shows. The model itself stays a grey card maquette; colour comes from the haze and the lamps. `/studio-3d/` has four: Tag `#A9A9A6`, Abendsonne `#C98F66`, Shooting `#2B4C8C`, Event `#6A6134` (`src/components/studio-3d/scenarios.ts`). These are scene colours, not tokens. Don't use them for chips, type or backgrounds elsewhere.
+- **3D scenes:** the one exception to monochrome. A rendered 3D or motion scene may carry one saturated colour field, Kobalt included, and the page around it takes that colour for as long as the scene shows. The model itself stays a grey card maquette; colour comes from the haze and the lamps. `/studio-3d/` has three: Tag `#A9A9A6`, Shooting `#2B4C8C`, Event `#6A6134` (`src/components/studio-3d/scenarios.ts`). These are scene colours, not tokens. Don't use them for chips, type or backgrounds elsewhere.
 - **Type:** Helvetica Neue Regular for almost everything. Bold appears only in uppercase labels.
 - **Glyphs:** the set is fixed at 18 rental glyphs (Miete, Raum, Zugang). Equipment is named in text, not drawn.
 - **Images:** credit real client work to its photographer. Label generated imagery once per deck: "Bilder: generierte Konzeptstudien". Never present generated garments as products.
@@ -194,6 +194,7 @@ Retired, kept only for the old decks: `Alt / Meta Bar`, `Alt / Rail`, `Alt / Row
 
 ## Changelog
 
+- **2026-12-08:** Phones (≤ 720 px) get a menu. The header is one row, "STUDIO UTO" left and "Menü" right; "Menü" opens a grey `ground` sheet that rises from the bottom, with the date, the pages flush left at display size (the current page on a white field) and the socials as chips. Chips that end something ("Schliessen", "Studio Tour beenden") carry a thin close mark (`CloseIcon.tsx`). The footer drops the e-mail and the street, and its labels lose the checker strip. No token or Figma change.
 - **2026-11-20:** The 3D film is the "Studio Tour": the hero cue reads "Studio Tour starten", the way out is the chip "Studio Tour beenden" top right, and "Studio Tour" is a chip in the footer. The scenes are Tag, Abendsonne, Shooting (the blacked-out room with a film set, seen from the east) and Event (one long table with twelve seats). The tour is one screen and does not scroll; the footer steps aside while it shows. No token or Figma change.
 - **2026-11-19:** The homepage is now `StudioSheet`: the hero photo, then one or two lines from each /information/ section at title size, section titles as black chips, in up to three columns, one "Alle Informationen" chip, and the other five photos in one flush block. `StudioGallery` and the chrome intro with fact labels are gone from the homepage; the chrome U is the footer. No Figma change.
 - **2026-11-19:** `/studio-3d/` is now a film to click through: the studio as a grey card maquette under baked light, in four light scenes, picked with large chips. The model turns on drag. New brand rule "3D scenes": a rendered scene may carry one colour field, and the page takes it while the scene shows. Everything else stays monochrome. No Figma change.

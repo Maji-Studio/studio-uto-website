@@ -1,6 +1,6 @@
 # Atelier Uto
 
-Studio Uto marketing website: Next.js 16 (App Router), React and TypeScript, with content in Payload CMS 4 (beta) at `/admin`. Styling is plain hand-written CSS (design tokens in `src/styles/global.css`, one stylesheet per component), no CSS framework. Why this stack: [ADR 0003](docs/adr/0003-payload-cms-on-nextjs.md). Hosting and storage: [ADR 0004](docs/adr/0004-vps-sqlite-local-media.md). Server operations: [ADR 0005](docs/adr/0005-server-operations.md). Email: [ADR 0006](docs/adr/0006-email-resend-mailpit.md).
+Studio Uto marketing website: Next.js 16 (App Router), React and TypeScript, with content in Payload CMS 4 (beta) at `/admin`. Styling is plain hand-written CSS (design tokens in `src/styles/global.css`, one stylesheet per component), no CSS framework. Why this stack: [ADR 0003](docs/adr/0003-payload-cms-on-nextjs.md). Hosting and storage: [ADR 0004](docs/adr/0004-vps-sqlite-local-media.md). Server operations: [ADR 0005](docs/adr/0005-server-operations.md). Email: [ADR 0007](docs/adr/0007-email-google-workspace-relay.md).
 
 Requires Node 24.22.1 or newer, pnpm and Mailpit (`brew install mailpit`).
 
@@ -42,6 +42,14 @@ Images are uploaded to the `media` collection and stored in the repo-root `media
 
 Raster images are converted to WebP once at upload: the main file is at most 2560 px wide, with 480/768/1280/1920 px variants, without enlargement. The untouched original is kept as the source copy. SVG uploads stay unchanged. The site uses the stored file URLs directly, with no Next image optimization. A separate 400×300 thumbnail is for the admin UI.
 
+### Google sign-in for the CMS
+
+Existing editors and admins can sign in at `/admin/` using their verified Google Workspace email. Create the CMS user with that email and assign their role first. Password sign-in remains available, including when Google sign-in is disabled.
+
+1. Create a Google OAuth **Web application** client. Register the exact redirect URI for each environment, including the trailing slash. Locally it is `http://localhost:3060/api/users/oauth/google/callback/`. In production use `https://<public-host>/api/users/oauth/google/callback/`, with the host from `NEXT_PUBLIC_SERVER_URL`.
+2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_GOOGLE_WORKSPACE_DOMAIN` in the matching Studio Uto 1Password item. The domain is the Workspace domain Google reports for staff accounts. All three fields are optional as a group.
+3. Run `pnpm env:local` locally and restart the dev server. In production, first copy any VPS-only Turnstile keys into the production 1Password item. The setup script replaces the server environment from that item and restarts the app. Removing a Google field and repeating the sync disables the button and endpoints.
+
 ### Editing content over MCP
 
 Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
@@ -69,23 +77,39 @@ It skips access checks, which Payload allows only in development and only over s
 
 ## Email
 
-Payload sends all mail through the adapter in `src/payload/email.ts`, including password resets now and booking mails later (`payload.sendEmail`). Locally it goes over SMTP to Mailpit on port 1025. Nothing leaves your machine, and every mail lands in the inbox at http://localhost:8025. Production sends through Resend's HTTP API from an address on the site's domain.
+The contact form and Payload's password resets send through the Nodemailer adapter in `src/payload/email.ts`. Production sends as `contact@studio-uto.ch` through the Google Workspace SMTP relay, `smtp-relay.gmail.com:587` with STARTTLS required. Google accepts the mail by the server's IP address, so there is no SMTP login. The settings are plain values in `.env.tpl`, and production refuses to start without `SMTP_HOST`. Locally, mail goes to Mailpit on port 1025, nothing leaves your machine, and every mail lands in the inbox at http://localhost:8025. Why the relay replaced Resend: [ADR 0007](docs/adr/0007-email-google-workspace-relay.md).
 
-`RESEND_API_KEY` picks Resend, otherwise `SMTP_HOST` picks SMTP. Production refuses to start with neither. Both need `EMAIL_FROM_ADDRESS`. `EMAIL_FROM_NAME` defaults to "Studio Uto". The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`.
+The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`. The contact page sends to `contact@studio-uto.ch` and sets the visitor's address as `Reply-To`.
 
-The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` with the production secrets and add them to the VPS runtime environment (`/srv/studio-uto/shared/.env`). Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
+Setting up the relay is a one-time job for a person with Google Admin access. `./scripts/setup-infra.sh` walks through steps 1 to 4.
+
+1. Check that the VPS reaches the relay: `ssh uto@<host> 'timeout 5 bash -c "</dev/tcp/smtp-relay.gmail.com/587"' && echo open`. If it fails, the provider blocks outbound SMTP and has to open port 587.
+2. In Google Admin → Apps → Google Workspace → Gmail → Routing → SMTP relay service, add a rule: allowed senders "Only addresses in my domains", only accept mail from the VPS IP address (and its IPv6 address, if it has one), require TLS encryption, SMTP authentication off.
+3. Send a test mail from the VPS and check that it arrives. The URL path sets the EHLO name, which Google needs to be a domain:
+   ```sh
+   printf 'From: Studio Uto <contact@studio-uto.ch>\nTo: <you>\nSubject: Relay test\n\nTest.\n' |
+     ssh uto@<host> "curl -sS --crlf --ssl-reqd --url smtp://smtp-relay.gmail.com:587/studio-uto.ch --mail-from contact@studio-uto.ch --mail-rcpt <you> --upload-file -"
+   ```
+4. Add a DMARC record for `studio-uto.ch` at dnh.net: TXT `_dmarc` → `v=DMARC1; p=none;`. The existing SPF (`include:_spf.google.com`) and the `google._domainkey` DKIM key already cover relayed mail.
+5. Switch only after step 3 delivered. Refresh the server's `shared/.env` from `.env.tpl` (the "Production secrets" stage of the setup script, which restarts the app), then merge the relay change right away. Production refuses to start without `SMTP_HOST`, and every push to `main` deploys. Between the refresh and the deploy, mail fails: releases from before the switch fall back to SMTP without TLS, which Google refuses. The same holds after a rollback to such a release. Do the switch before studio-uto.ch points at the VPS.
+6. After the deploy, send an enquiry through the contact form, reply to it in Gmail to check that the reply goes to the visitor, and request a password reset in `/admin`.
+7. Then delete the Resend API key and the `studiouto.maji.studio` domain in Resend, and remove `RESEND_API_KEY` from the production 1Password item.
+
+For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the `studio-uto-website env production` 1Password item. The production environment sync includes both fields in `/srv/studio-uto/shared/.env`. Restart `studio-uto` to enable the widget. The page offers the direct address until both keys and `SMTP_HOST` are configured.
 
 The tests start their own Mailpit and skip that suite when the binary is missing. CI installs it and fails if the suite was skipped.
 
 ## Environments and secrets
 
-Secrets live in 1Password (vault `Environment Variables`), never in the repo: the two items are `studio-uto-website env local` and `studio-uto-website env production`, with fields named like the env vars. `.env.local.tpl` holds the local references; `.env.tpl` holds the production references. Both need `DATABASE_URI`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SERVER_URL`. Production also needs `MEDIA_DIR`, `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS`. Locally `MEDIA_DIR` is optional, and the Mailpit settings are plain values in `.env.local.tpl`. Agents never run `op` themselves.
+Secrets live in 1Password (vault `Environment Variables`), never in the repo: the two items are `studio-uto-website env local` and `studio-uto-website env production`, with fields named like the env vars. `.env.local.tpl` holds the local references; `.env.tpl` holds the production references. Both need `DATABASE_URI`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SERVER_URL`. Production also needs `MEDIA_DIR`. Mail settings are literals in the templates. Locally `MEDIA_DIR` is optional, and the Mailpit settings are plain values in `.env.local.tpl`. Agents never run `op` themselves.
 
 Production runs as one Node 24 process on a single VPS, managed by systemd behind Caddy. The provider is still to be chosen. There is no staging environment and no Docker locally or on the server. Schema changes ship as committed migrations. Only one app instance is supported.
 
 ## Server
 
-`./scripts/setup-infra.sh` sets up production from scratch and is safe to re-run. It walks through creating the VPS and DNS, runs the server setup, verifies the sending domain in Resend, saves the production and backup items in 1Password, writes the server's `.env` from them, makes the first deploy and creates GitHub's deploy key. Agents never run it. It needs `op`, `gh` and `age` (`brew install age`).
+The public site is [studio-uto.ch](https://studio-uto.ch). The former Vercel project is disconnected from GitHub. Pull requests and pushes no longer trigger Vercel deployments.
+
+`./scripts/setup-infra.sh` sets up production from scratch and is safe to re-run. It walks through creating the VPS and DNS, runs the server setup, guides the Workspace relay setup, saves the production and backup items in 1Password, writes the server's `.env` from them, makes the first deploy and creates GitHub's deploy key. Agents never run it. It needs `op`, `gh` and `age` (`brew install age`).
 
 The server scripts are in `scripts/server/` (decisions in [ADR 0005](docs/adr/0005-server-operations.md)). Everything lives in `/srv/studio-uto`: releases in `releases/`, the live one linked as `current`, and the database, media, `.env` and backups in `shared/`.
 

@@ -57,7 +57,7 @@ beforeEach(() => {
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("TURNSTILE_SITE_KEY", "test-site-key");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret-key");
-  vi.stubEnv("RESEND_API_KEY", "re_test_key");
+  vi.stubEnv("SMTP_HOST", "smtp-relay.gmail.com");
   vi.stubEnv("EMAIL_FROM_ADDRESS", "website@example.test");
   verify.mockImplementation(async () => Response.json(challenge));
   vi.stubGlobal("fetch", verify);
@@ -290,6 +290,16 @@ describe("contact submission", () => {
 
   it("keeps delivery unavailable without the Turnstile secret", async () => {
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    const { POST } = await import("./route");
+
+    expect((await POST(contactRequest())).status).toBe(503);
+    expect(verify).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("keeps delivery unavailable without an SMTP host, even with a Resend key", async () => {
+    vi.stubEnv("SMTP_HOST", "");
+    vi.stubEnv("RESEND_API_KEY", "re_test_key");
     const { POST } = await import("./route");
 
     expect((await POST(contactRequest())).status).toBe(503);

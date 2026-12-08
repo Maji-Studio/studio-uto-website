@@ -26,35 +26,30 @@
   gap: var(--space-chip);
 }
 
-.cform__options label {
+.cform__option {
   position: relative;
 }
 
-.cform__options input {
+.cform__option input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
 }
 
-.cform__options span {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-height: 2.75rem;
-  padding: var(--space-chip) calc(2 * var(--space-chip));
-  border: 1px solid var(--color-rule-ground);
-  font-size: var(--type-chip);
+.cform__option .chip {
   cursor: pointer;
 }
 
-.cform__options input:checked + span {
-  background: var(--color-chip);
-  color: var(--color-chip-label);
-  border-color: var(--color-chip);
+.cform__option .chip:hover {
+  background: var(--color-chip-hover);
 }
 
-.cform__options input:focus-visible + span {
+.cform__option .chip--active:hover {
+  background: var(--color-chip-active-hover);
+}
+
+.cform__option input:focus-visible + .chip {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }

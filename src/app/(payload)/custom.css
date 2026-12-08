@@ -1,0 +1,9 @@
+.google-login {
+  display: grid;
+  gap: var(--spacer-2);
+}
+
+.google-login .btn,
+.google-login .banner {
+  margin: 0;
+}

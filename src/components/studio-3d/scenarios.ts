@@ -1,4 +1,4 @@
-// The four light scenarios the page offers, and the camera pose type the
+// The light scenarios the page offers, and the camera pose type the
 // shots use. Channels are what a scenario sets; every value fades, none snaps.
 export interface Channels {
   /** Daylight through the window front, 0–1. */
@@ -24,7 +24,7 @@ export interface Channels {
   exposure: number;
 }
 
-export type ScenarioId = "tag" | "abend" | "dunkel" | "event";
+export type ScenarioId = "tag" | "dunkel" | "event";
 
 export interface Scenario {
   id: ScenarioId;
@@ -53,25 +53,6 @@ export const scenarios: Scenario[] = [
       warm: 0,
       event: 0,
       fog: "#a9a9a6",
-      exposure: 1,
-    },
-  },
-  {
-    id: "abend",
-    label: "Abendsonne",
-    line: "Abendsonne flach durch den ganzen Raum.",
-    dark: false,
-    channels: {
-      sun: 1,
-      sky: 0.3,
-      tubes: 0,
-      spot: 0,
-      set: 0,
-      back: 0.55,
-      molton: 0,
-      warm: 1,
-      event: 0,
-      fog: "#c98f66",
       exposure: 1,
     },
   },

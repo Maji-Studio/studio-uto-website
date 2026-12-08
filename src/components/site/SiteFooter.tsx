@@ -4,20 +4,13 @@ import type { NavItem, SiteSettings } from "@/lib/content/types";
 
 import "./SiteFooter.css";
 
-/**
- * The chrome footer's labels: pages, the studio tour, socials, e-mail, the
- * street, then the legal pages. Intro has 12 slots, so this list stays at 12
- * or fewer.
- */
+/** The chrome footer's labels: pages, the studio tour, the socials and the legal pages. */
 function footerLinks(settings: SiteSettings): NavItem[] {
-  const { contact, address } = settings;
   return [
     // Skip navigation placeholders in the footer.
     ...settings.primaryNav.filter((n) => n.href !== "#"),
     { label: "Studio Tour", href: "/studio-3d/" },
     ...settings.socials,
-    { label: contact.email, href: `mailto:${contact.email}` },
-    { label: address.street, href: "/information/#anfahrt" },
     { label: "Impressum", href: "/impressum/" },
     { label: "AGB", href: "/agb-studio-uto.pdf" },
   ];

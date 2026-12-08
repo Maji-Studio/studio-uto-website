@@ -1,4 +1,4 @@
-// The film: one stage, four scenes to click through. Each scene is a new
+// The film: one stage, three scenes to click through. Each scene is a new
 // shot, with its own light and its own camera.
 //
 // On the homepage the film starts as the hero photo (`hero`). A click opens
@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import CloseIcon from "@/components/site/CloseIcon";
 import ContentImg from "@/components/site/ContentImg";
 import type { ContentImage } from "@/lib/content/types";
 
@@ -752,6 +753,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           }}
         >
           Studio Tour beenden
+          <CloseIcon />
         </button>
       ) : (
         <a
@@ -760,6 +762,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           data-label="Studio Tour beenden"
         >
           Studio Tour beenden
+          <CloseIcon />
         </a>
       )}
 
