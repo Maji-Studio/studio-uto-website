@@ -13,6 +13,7 @@ import "./page.css";
 // the navigation and kept out of search.
 export const generateMetadata = () =>
   pageMetadata({
+    path: "/sketch/",
     title: "Sketch",
     description: "Skizzen für die Startseite von Studio Uto.",
     noindex: true,

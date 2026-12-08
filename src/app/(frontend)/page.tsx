@@ -2,6 +2,7 @@ import Logo from "@/components/home/Logo";
 import SiteHeader from "@/components/home/SiteHeader";
 import StudioSheet from "@/components/home/StudioSheet";
 import Lightbox from "@/components/impressionen/Lightbox";
+import LocalBusinessJsonLd from "@/components/site/LocalBusinessJsonLd";
 import SiteFooter from "@/components/site/SiteFooter";
 import {
   getInformationSections,
@@ -12,7 +13,13 @@ import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata() {
   const site = await getSiteSettings();
-  return pageMetadata({ title: site.name, description: site.description });
+  return pageMetadata({
+    path: "/",
+    // Brand first, then what people search for.
+    title: `${site.name} | Fotostudio mieten in Zürich`,
+    absoluteTitle: true,
+    description: site.description,
+  });
 }
 
 export default async function HomePage() {
@@ -33,6 +40,7 @@ export default async function HomePage() {
 
       {/* Viewer for the studio photos. */}
       <Lightbox />
+      <LocalBusinessJsonLd settings={settings} />
     </>
   );
 }

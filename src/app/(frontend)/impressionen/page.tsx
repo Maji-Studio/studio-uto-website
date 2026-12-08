@@ -10,6 +10,7 @@ import "./page.css";
 
 export const generateMetadata = () =>
   pageMetadata({
+    path: "/impressionen/",
     title: "Impressionen",
     description:
       "Impressionen — eine Auswahl von Arbeiten und Kollaborationen aus dem kreativen Netzwerk von Studio Uto.",

@@ -11,6 +11,7 @@ import "./page.css";
 
 export const generateMetadata = () =>
   pageMetadata({
+    path: equipmentCatalogHref,
     title: "Equipment",
     description: "Verleihkatalog für Foto- und Videoequipment von Studio Uto.",
   });
