@@ -74,11 +74,16 @@
   margin-top: calc(2 * var(--space-chip));
 }
 
-.cform__alternative summary {
+.cform__alternative {
   width: fit-content;
+  padding: var(--space-chip) 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   color: var(--color-ink);
+  font-family: inherit;
   font-size: var(--type-chip);
+  text-decoration: underline;
 }
 
 .cform__billing {

@@ -73,6 +73,8 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
   const [dateMode, setDateMode] = useState<DateMode>("offen");
   const [startDate, setStartDate] = useState("");
   const [duration, setDuration] = useState("");
+  const [showAlternative, setShowAlternative] = useState(false);
+  const [alternativeStart, setAlternativeStart] = useState("");
 
   useEffect(() => {
     const api = (window as Window & { turnstile?: Turnstile }).turnstile;
@@ -126,6 +128,8 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
         setDateMode("offen");
         setStartDate("");
         setDuration("");
+        setShowAlternative(false);
+        setAlternativeStart("");
       }
     } catch {
       setStatus(sendUnavailable);
@@ -154,7 +158,11 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 name="terminart"
                 value={value}
                 checked={dateMode === value}
-                onChange={() => setDateMode(value)}
+                onChange={() => {
+                  setDateMode(value);
+                  setShowAlternative(false);
+                  setAlternativeStart("");
+                }}
               />
               <span>{label}</span>
             </label>
@@ -198,21 +206,46 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             </div>
 
             {dateMode === "konkret" && (
-              <details className="cform__alternative">
-                <summary>Alternativtermin hinzufügen</summary>
-                <div className="cform__columns">
-                  <label className="cform__field">
-                    <span>Alternativer Beginn</span>
-                    <input type="date" name="alternativVon" />
-                  </label>
-                  <label className="cform__field">
-                    <span>
-                      Alternativ bis <small>(optional)</small>
-                    </span>
-                    <input type="date" name="alternativBis" />
-                  </label>
-                </div>
-              </details>
+              <button
+                className="cform__alternative"
+                type="button"
+                aria-expanded={showAlternative}
+                onClick={() => {
+                  setShowAlternative(!showAlternative);
+                  setAlternativeStart("");
+                }}
+              >
+                {showAlternative
+                  ? "Alternativtermin entfernen"
+                  : "Alternativtermin hinzufügen"}
+              </button>
+            )}
+
+            {dateMode === "konkret" && showAlternative && (
+              <div className="cform__columns">
+                <label className="cform__field">
+                  <span>Alternativer Beginn</span>
+                  <input
+                    type="date"
+                    name="alternativVon"
+                    value={alternativeStart}
+                    onChange={(event) =>
+                      setAlternativeStart(event.currentTarget.value)
+                    }
+                    required
+                  />
+                </label>
+                <label className="cform__field">
+                  <span>
+                    Alternativ bis <small>(optional)</small>
+                  </span>
+                  <input
+                    type="date"
+                    name="alternativBis"
+                    min={alternativeStart || undefined}
+                  />
+                </label>
+              </div>
             )}
 
             {dateMode === "flexibel" && (
