@@ -1,4 +1,5 @@
 .cform {
+  --cform-raised-label-inset: calc(2.25 * var(--space-chip));
   display: flex;
   flex-direction: column;
   gap: calc(3 * var(--space-chip));
@@ -13,45 +14,165 @@
   border: 0;
 }
 
-.cform__section legend {
+.cform__section {
+  margin-block-start: calc(2 * var(--space-chip));
+}
+
+.cform__section + .cform__section {
+  margin-block-start: calc(10 * var(--space-chip));
+}
+
+.cform__section > legend {
   padding: 0;
   margin: 0 0 calc(2 * var(--space-chip));
-  font-size: var(--type-lead);
-  color: var(--color-ink);
 }
 
 .cform__options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-chip);
 }
 
 .cform__option {
-  position: relative;
-}
-
-.cform__option input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.cform__option .chip {
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--space-chip));
+  inline-size: fit-content;
+  color: var(--color-ink-soft);
+  font-size: var(--type-lead);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
   cursor: pointer;
 }
 
-.cform__option .chip:hover {
-  background: var(--color-chip-hover);
+.cform__option input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 0.72em;
+  block-size: 0.72em;
+  margin: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: inherit;
 }
 
-.cform__option .chip--active:hover {
-  background: var(--color-chip-active-hover);
+.cform__option input:checked::before {
+  content: "";
+  inline-size: 0.35em;
+  block-size: 0.35em;
+  border-radius: 50%;
+  background-color: currentColor;
 }
 
-.cform__option input:focus-visible + .chip {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+.cform__option input:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.cform__room {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--space-chip));
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font-size: var(--type-lead);
+  line-height: 1.18;
+}
+
+.cform__room-text {
+  min-inline-size: 0;
+}
+
+.cform__room-tail {
+  white-space: nowrap;
+}
+
+.cform__room-option {
+  color: var(--color-ink-soft);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.cform__room > input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  margin: 0.24em 0 0;
+  border: 2px solid currentColor;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cform__room > input:checked::before {
+  content: "";
+  inline-size: 0.32em;
+  block-size: 0.17em;
+  border-inline-start: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-0.04em) rotate(-45deg);
+}
+
+.cform__room-info {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  inline-size: 1.85em;
+  block-size: 1.85em;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--type-chip);
+  cursor: pointer;
+}
+
+.cform__room-info::before,
+.cform__room-info::after {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 2px;
+  background-color: currentColor;
+}
+
+.cform__room-info::before {
+  block-size: 6px;
+  transform: translateY(2px);
+}
+
+.cform__room-info::after {
+  block-size: 2px;
+  border-radius: 50%;
+  transform: translateY(-4px);
+}
+
+.cform__room-info:is(:hover, :focus-visible) {
+  outline-color: var(--color-ink);
+}
+
+.cform__room-tooltip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  inline-size: min(100%, clamp(180px, 18vw, 280px));
+  box-sizing: border-box;
+  padding: calc(2 * var(--space-chip));
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--type-chip);
+  line-height: 1.35;
+  white-space: normal;
 }
 
 .cform__details,
@@ -65,8 +186,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.cform__date-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
 .cform__details {
-  margin-top: calc(2 * var(--space-chip));
+  margin-block-start: calc(5 * var(--space-chip));
 }
 
 .cform__alternative {
@@ -82,9 +207,14 @@
 }
 
 .cform__billing {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.cform__billing [data-field] {
+  grid-column: span 2;
+}
+
+.cform__columns [data-field="telefon"],
 .cform__billing [data-field="firma"] {
   grid-column: 1 / -1;
 }
@@ -118,15 +248,80 @@
   background: transparent;
   color: var(--color-ink);
   font-family: inherit;
-  font-size: var(--type-title);
+  font-size: var(--type-lead);
   line-height: 1.25;
 }
 
+.cform__field--floating {
+  position: relative;
+  padding-block-start: 1.1em;
+  font-size: var(--type-lead);
+}
+
+.cform__field--floating > :is(input, textarea) {
+  padding: 0 0 0.34em;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+.cform__field--floating > span {
+  position: absolute;
+  inset-block-start: 1.1em;
+  inset-inline: 0;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  transition:
+    inset-block-start 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-size 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease;
+}
+
+.cform__field--floating small {
+  font-size: var(--type-chip);
+}
+
+.cform__field--floating
+  > :is(input, textarea):is(
+    :focus,
+    [placeholder]:not(:placeholder-shown),
+    [data-filled]
+  )
+  + span {
+  inset-block-start: var(--cform-raised-label-inset);
+  color: var(--color-ink);
+  font-size: var(--type-chip);
+}
+
+.cform__field--floating > :is(input, textarea):focus,
+.cform__field--days > input:focus {
+  border-bottom-color: var(--color-ink);
+  box-shadow: 0 1px var(--color-ink);
+  outline: 2px solid transparent;
+}
+
+.cform__field--days {
+  padding-block-start: var(--cform-raised-label-inset);
+}
+
+.cform__field--days > input {
+  appearance: textfield;
+  inline-size: 6ch;
+  max-inline-size: 100%;
+}
+
+.cform__field--days > input::-webkit-inner-spin-button,
+.cform__field--days > input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
 .cform__field textarea {
+  min-height: calc(2.6 * var(--type-lead));
   resize: vertical;
 }
 
-@container (max-width: 330px) {
+@container (max-width: 380px) {
   .cform__columns,
   .cform__billing {
     grid-template-columns: minmax(0, 1fr);
@@ -146,60 +341,34 @@
   overflow: hidden;
 }
 
-/*
- * Submit field — speaks the same language as the header chips: a solid black
- * field whose label inverts as a soft fill wipes up from the bottom edge on
- * hover (duplicated label revealed via clip-path; see global .chip rules).
- */
 .cform__submit {
-  position: relative;
-  overflow: hidden;
-  border: 0;
-  background: var(--color-chip);
-  color: var(--color-chip-label);
+  border: 1px solid transparent;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
   padding: clamp(14px, 1.8vh, 20px) 16px;
   font-family: inherit;
-  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-size: var(--type-lead);
   font-weight: 400;
-  letter-spacing: 0.42em;
-  /* Trailing letter-spacing pushes text right; nudge back to optical centre. */
-  text-indent: 0.42em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
-.cform__submit::after {
-  content: attr(data-label);
-  /* Decorative duplicate: empty alt text keeps it out of the accessible name. */
-  content: attr(data-label) / "";
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
-  text-transform: uppercase;
-  background: var(--color-chip-fill);
+.cform__submit:enabled:is(:hover, :focus-visible) {
+  background-color: var(--color-paper);
+  border-color: var(--color-ink);
   color: var(--color-ink);
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
 }
 
-.cform__submit:hover::after,
-.cform__submit:focus-visible::after {
-  clip-path: inset(0 0 0 0);
+.cform__submit:focus-visible {
+  outline-color: var(--color-ink);
 }
 
 .cform__submit:disabled {
   cursor: default;
   opacity: 0.65;
-}
-
-.cform__submit:disabled::after {
-  display: none;
 }
 
 .cform__email {
@@ -214,8 +383,21 @@
   line-height: 1.35;
 }
 
+@media (forced-colors: active) {
+  .cform__option input,
+  .cform__room > input {
+    appearance: auto;
+  }
+
+  .cform__option input:checked::before,
+  .cform__room > input:checked::before {
+    content: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cform__submit::after {
+  .cform__field--floating > span,
+  .cform__submit {
     transition: none;
   }
 }

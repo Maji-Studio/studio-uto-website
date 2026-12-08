@@ -2,6 +2,7 @@ import {
   contactBillingFields,
   contactDurationOptions,
   contactEmail,
+  contactHairMakeupRoom,
   contactInputFields,
   contactMessageField,
 } from "./contact";
@@ -115,6 +116,12 @@ export function prepareContactEmail(body: Fields) {
   const booking = summarizeBooking(body);
   if (!booking) return null;
 
+  const extraRoom = body[contactHairMakeupRoom.name];
+  if (!isEmpty(extraRoom) && extraRoom !== contactHairMakeupRoom.value)
+    return null;
+  if (extraRoom === contactHairMakeupRoom.value)
+    booking.push("Zusatzraum: Hair and Makeup Room");
+
   const contact = contactInputFields
     .filter(({ name }) => values[name])
     .map(({ name, label }) => `${label}: ${values[name]}`);
@@ -129,8 +136,8 @@ export function prepareContactEmail(body: Fields) {
     booking.join("\n"),
     contact.join("\n"),
     billingAddress.join("\n"),
+    `Nachricht:\n${values[contactMessageField.name]}`,
   ];
-  if (values.nachricht) sections.push(`Nachricht:\n${values.nachricht}`);
 
   return {
     to: contactEmail,

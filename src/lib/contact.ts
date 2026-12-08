@@ -5,7 +5,12 @@ export const contactMessageField = {
   name: "nachricht",
   label: "Nachricht",
   limit: 4000,
-  required: false,
+  required: true,
+} as const;
+export const contactHairMakeupRoom = {
+  name: "hairMakeupRoom",
+  label: "Zusätzlichen Hair and Makeup Room dazumieten",
+  value: "ja",
 } as const;
 
 export const contactInputFields = [

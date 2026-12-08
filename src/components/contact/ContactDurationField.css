@@ -1,0 +1,98 @@
+.cform-duration {
+  padding-block-start: var(--cform-raised-label-inset);
+}
+
+.cform-duration__control {
+  position: relative;
+}
+
+.cform-duration__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(3 * var(--space-chip));
+  inline-size: 100%;
+  padding: var(--space-chip) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-rule-ground);
+  border-radius: 0;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--type-lead);
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cform-duration__trigger::after {
+  content: "";
+  flex: none;
+  inline-size: 0.38em;
+  block-size: 0.38em;
+  margin-inline-end: 0.18em;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.cform-duration__trigger[aria-expanded="true"]::after {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.cform-duration__trigger:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.cform-duration__trigger:disabled {
+  cursor: default;
+}
+
+.cform-duration__options {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  max-block-size: min(16rem, 55dvh);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-chip);
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  list-style: none;
+  font-size: var(--type-title);
+}
+
+.cform-duration__options li {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: var(--space-chip) calc(2 * var(--space-chip));
+  cursor: pointer;
+}
+
+.cform-duration__options li[aria-selected="true"],
+.cform-duration__options li:hover,
+.cform-duration__trigger:focus-visible
+  + .cform-duration__options
+  li[data-active] {
+  font-weight: 500;
+}
+
+.cform-duration .cform-duration__value {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.cform-duration__error {
+  display: block;
+  margin-block-start: var(--space-chip);
+  color: var(--color-ink);
+}

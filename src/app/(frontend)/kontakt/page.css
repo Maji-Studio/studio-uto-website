@@ -1,5 +1,6 @@
 body:has(.kontakt) {
   --color-paper: #b9b9b9;
+  min-width: 0;
   background: var(--color-paper);
 }
 
@@ -28,33 +29,36 @@ body:has(.kontakt) {
 .people__heading,
 .people__name {
   margin: 0;
+}
+
+.people__heading,
+.people__name,
+.cform__section > legend {
   font-size: var(--type-manifesto);
-  font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.015em;
 }
 
-/* Heading sits at full ink; the names a shade lighter, as in the reference. */
-.people__heading {
+.people__heading,
+.cform__section > legend {
   color: var(--color-ink);
+  font-weight: 400;
 }
 
 .people__name {
   color: var(--color-ink-soft);
+  font-weight: 250;
 }
 
-/* Each name links out to the person's own site; underline on hover only. */
 .people__name a {
   color: inherit;
   text-decoration: none;
-  text-underline-offset: 0.12em;
-  text-decoration-thickness: 1px;
 }
 
 .people__name a:hover,
 .people__name a:focus-visible {
   color: var(--color-ink);
-  text-decoration: underline;
+  font-weight: 500;
 }
 
 .people__list {

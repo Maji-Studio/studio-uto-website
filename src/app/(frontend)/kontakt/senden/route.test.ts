@@ -111,7 +111,7 @@ describe("contact submission", () => {
       const { POST } = await import("./route");
 
       const response = await POST(
-        contactRequest({ ...dateFields, terminart: "offen", nachricht: "" }),
+        contactRequest({ ...dateFields, terminart: "offen" }),
       );
 
       expect(response.status).toBe(200);
@@ -120,6 +120,7 @@ describe("contact submission", () => {
       expect(text).toContain("Rechnungsanschrift");
       expect(text).toContain("Badenerstrasse 33a");
       expect(text).toContain("8004 Zürich");
+      expect(text).not.toContain("Hair and Makeup Room");
       expect(text).not.toMatch(/15\.02\.2027|ungueltig/);
     },
   );
@@ -134,6 +135,38 @@ describe("contact submission", () => {
       expect(sendEmail).not.toHaveBeenCalled();
     },
   );
+
+  it.each([undefined, "", " \n "])(
+    "requires a non-blank message before checking the challenge",
+    async (nachricht) => {
+      const { POST } = await import("./route");
+
+      expect((await POST(contactRequest({ nachricht }))).status).toBe(400);
+      expect(verify).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    },
+  );
+
+  it("includes the Hair and Makeup Room when requested", async () => {
+    const { POST } = await import("./route");
+
+    expect((await POST(contactRequest({ hairMakeupRoom: "ja" }))).status).toBe(
+      200,
+    );
+    expect(sendEmail.mock.calls[0][0].text).toContain(
+      "Zusatzraum: Hair and Makeup Room",
+    );
+  });
+
+  it("rejects an unrecognized Hair and Makeup Room choice", async () => {
+    const { POST } = await import("./route");
+
+    expect(
+      (await POST(contactRequest({ hairMakeupRoom: "unexpected" }))).status,
+    ).toBe(400);
+    expect(verify).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
 
   it("includes the concrete dates, alternate block, company and mobile number", async () => {
     const { POST } = await import("./route");

@@ -1,0 +1,146 @@
+.contact-date {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.cform__field--floating.contact-date__label > input,
+.contact-date__label > span {
+  padding-inline-end: 2rem;
+}
+
+.contact-date__label > input:not(:focus)::placeholder {
+  color: transparent;
+}
+
+.contact-date button {
+  border: 1px solid transparent;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.contact-date button:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.contact-date button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.contact-date__toggle {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 1px;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+}
+
+.contact-date__toggle:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--color-ink);
+}
+
+.contact-date__icon {
+  position: relative;
+  inline-size: 1rem;
+  block-size: 0.875rem;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.contact-date__icon::before,
+.contact-date__icon::after {
+  position: absolute;
+  inset-inline: 0;
+  content: "";
+}
+
+.contact-date__icon::before {
+  inset-block-start: 3px;
+  border-block-start: 1px solid currentColor;
+}
+
+.contact-date__icon::after {
+  inset-block-start: -3px;
+  inset-inline: 2px;
+  block-size: 4px;
+  border-inline: 1px solid currentColor;
+}
+
+.contact-date__calendar {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + var(--space-chip));
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: min(18rem, 100cqi);
+  max-inline-size: calc(100vw - 2 * var(--space-chip));
+  padding: calc(2 * var(--space-chip));
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--type-chip);
+}
+
+.cform__date-columns > .contact-date:nth-child(even) .contact-date__calendar {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.contact-date__header {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  margin-block-end: var(--space-chip);
+  text-align: center;
+}
+
+.contact-date__header button {
+  block-size: 2rem;
+  padding: 0;
+  font-size: var(--type-title);
+  line-height: 1;
+}
+
+.contact-date__calendar table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.contact-date__calendar :is(th, td) {
+  padding: 0;
+  text-align: center;
+}
+
+.contact-date__calendar th {
+  padding-block-end: var(--space-chip);
+  color: var(--color-ink-soft);
+  font-weight: 400;
+}
+
+.contact-date__calendar td button {
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: 0;
+}
+
+.contact-date__calendar button:enabled:hover,
+.contact-date__calendar td[aria-selected="true"] button {
+  border-color: var(--color-ink);
+}
+
+.contact-date__calendar td[aria-selected="true"] button {
+  font-weight: 700;
+}
+
+.contact-date__clear {
+  margin-block-start: var(--space-chip);
+  padding: var(--space-chip);
+  text-decoration: underline;
+}
