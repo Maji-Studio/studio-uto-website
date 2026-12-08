@@ -10,6 +10,7 @@ const PAGES = [
   { path: "/equipment/katalog/", priority: 0.8 },
   { path: "/impressionen/", priority: 0.6 },
   { path: "/studio-3d/", priority: 0.5 },
+  { path: "/impressum/", priority: 0.2 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
