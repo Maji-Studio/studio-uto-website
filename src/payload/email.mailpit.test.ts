@@ -8,6 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildConfig, getPayload, type Payload } from "payload";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { prepareContactEmail } from "../lib/contact-inquiry";
 import { Users } from "./collections/Users";
 import { createEmailAdapter } from "./email";
 
@@ -180,4 +181,32 @@ describe.skipIf(!hasMailpit)("Payload password reset through Mailpit", () => {
       `href="http://localhost:3060/admin/reset/${saved.resetPasswordToken}"`,
     );
   }, 15000);
+
+  it("delivers a contact enquiry with the visitor as Reply-To", async () => {
+    const email = prepareContactEmail({
+      name: "Testanfrage Studio Uto",
+      email: "visitor@example.test",
+      strasse: "Badenerstrasse",
+      hausnummer: "33a",
+      plz: "8004",
+      ort: "Zürich",
+      nachricht: "Ich möchte das Studio mieten.",
+    });
+    expect(email).not.toBeNull();
+    await payload!.sendEmail(email!);
+
+    const inbox = await (await fetch(`${baseURL}/api/v1/messages`)).json();
+    const summary = inbox.messages.find(
+      (item: { Subject: string }) => item.Subject === email!.subject,
+    );
+    expect(summary).toBeDefined();
+    const message = await (
+      await fetch(`${baseURL}/api/v1/message/${summary.ID}`)
+    ).json();
+    expect(message.To).toEqual([{ Name: "", Address: "contact@studio-uto.ch" }]);
+    expect(message.ReplyTo).toEqual([
+      { Name: "", Address: "visitor@example.test" },
+    ]);
+    expect(message.Text).toContain("Ich möchte das Studio mieten.");
+  });
 });
