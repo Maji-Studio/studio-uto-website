@@ -13,6 +13,12 @@ import { parseInjectedEnv } from "./parseInjectedEnv";
 describe("environment templates", () => {
   it("uses only the local and production items with their app variables", () => {
     expect(ITEM_PREFIX).toBe("studio-uto-website env");
+    const googleFields = [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "AUTH_GOOGLE_WORKSPACE_DOMAIN",
+    ];
+    const turnstileFields = ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"];
     const production = parseTemplate();
     const local = parseTemplate(".env.local.tpl");
     expect(production.map(({ name }) => name)).toEqual([
@@ -23,6 +29,8 @@ describe("environment templates", () => {
       "RESEND_API_KEY",
       "EMAIL_FROM_ADDRESS",
       "EMAIL_FROM_NAME",
+      ...googleFields,
+      ...turnstileFields,
     ]);
     expect(local.map(({ name }) => name)).toEqual([
       "DATABASE_URI",
@@ -32,6 +40,7 @@ describe("environment templates", () => {
       "SMTP_PORT",
       "EMAIL_FROM_ADDRESS",
       "EMAIL_FROM_NAME",
+      ...googleFields,
     ]);
     expect(production.every(({ name, opField }) => name === opField)).toBe(
       true,
@@ -45,9 +54,16 @@ describe("environment templates", () => {
       "EMAIL_FROM_NAME",
     ]);
     expect(templateOpFieldNames()).toEqual(
-      new Set([...REQUIRED_PRODUCTION_VARS, "EMAIL_FROM_NAME"]),
+      new Set([
+        ...REQUIRED_PRODUCTION_VARS,
+        "EMAIL_FROM_NAME",
+        ...googleFields,
+        ...turnstileFields,
+      ]),
     );
-    expect(templateOpFieldNames(".env.local.tpl")).toEqual(REQUIRED_LOCAL_VARS);
+    expect(templateOpFieldNames(".env.local.tpl")).toEqual(
+      new Set([...REQUIRED_LOCAL_VARS, ...googleFields]),
+    );
     for (const [file, item] of [
       [".env.tpl", "production"],
       [".env.local.tpl", "local"],
@@ -56,7 +72,7 @@ describe("environment templates", () => {
         /op:\/\/[^/]+\/([^/]+)\//g,
       );
       expect([...refs].map((match) => match[1])).toEqual(
-        Array(file === ".env.tpl" ? 7 : 3).fill(`${ITEM_PREFIX} ${item}`),
+        Array(file === ".env.tpl" ? 12 : 6).fill(`${ITEM_PREFIX} ${item}`),
       );
     }
   });

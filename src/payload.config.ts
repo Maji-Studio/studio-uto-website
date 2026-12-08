@@ -30,6 +30,7 @@ export default buildConfig({
   email: createEmailAdapter(),
   admin: {
     user: Users.slug,
+    components: { afterLogin: ["/components/admin/GoogleLogin#GoogleLogin"] },
     importMap: { baseDir: path.resolve(dirname) },
   },
   i18n: { supportedLanguages: { de, en }, fallbackLanguage: "de" },

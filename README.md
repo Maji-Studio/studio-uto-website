@@ -42,6 +42,14 @@ Images are uploaded to the `media` collection and stored in the repo-root `media
 
 Raster images are converted to WebP once at upload: the main file is at most 2560 px wide, with 480/768/1280/1920 px variants, without enlargement. The untouched original is kept as the source copy. SVG uploads stay unchanged. The site uses the stored file URLs directly, with no Next image optimization. A separate 400×300 thumbnail is for the admin UI.
 
+### Google sign-in for the CMS
+
+Existing editors and admins can sign in at `/admin/` using their verified Google Workspace email. Create the CMS user with that email and assign their role first. Password sign-in remains available, including when Google sign-in is disabled.
+
+1. Create a Google OAuth **Web application** client. Register the exact redirect URI for each environment, including the trailing slash. Locally it is `http://localhost:3060/api/users/oauth/google/callback/`. In production use `https://<public-host>/api/users/oauth/google/callback/`, with the host from `NEXT_PUBLIC_SERVER_URL`.
+2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_GOOGLE_WORKSPACE_DOMAIN` in the matching Studio Uto 1Password item. The domain is the Workspace domain Google reports for staff accounts. All three fields are optional as a group.
+3. Run `pnpm env:local` locally and restart the dev server. In production, first copy any VPS-only Turnstile keys into the production 1Password item. The setup script replaces the server environment from that item and restarts the app. Removing a Google field and repeating the sync disables the button and endpoints.
+
 ### Editing content over MCP
 
 Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
@@ -73,7 +81,7 @@ Payload sends all mail through the adapter in `src/payload/email.ts`, including 
 
 `RESEND_API_KEY` picks Resend, otherwise `SMTP_HOST` picks SMTP. Production refuses to start with neither. Both need `EMAIL_FROM_ADDRESS`. `EMAIL_FROM_NAME` defaults to "Studio Uto". The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`.
 
-The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` with the production secrets and add them to the VPS runtime environment (`/srv/studio-uto/shared/.env`). Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
+The contact page sends to `contact@studio-uto.ch` using the same adapter and sets the visitor's address as `Reply-To`. For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the `studio-uto-website env production` 1Password item. The production environment sync includes both fields in `/srv/studio-uto/shared/.env`. Restart `studio-uto` to enable the widget. The page offers the direct group address until both keys are configured. Check that the verified mail sender reaches a Google Group member and that Reply targets the address entered in the form.
 
 The tests start their own Mailpit and skip that suite when the binary is missing. CI installs it and fails if the suite was skipped.
 
