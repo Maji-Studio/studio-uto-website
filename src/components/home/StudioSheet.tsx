@@ -18,7 +18,7 @@ import "./StudioSheet.css";
  */
 
 /**
- * The short sheet: one or two lines from each /information/ section. A section
+ * The short sheet: a few lines from each /information/ section. A section
  * whose source lines are missing is left out. The one way on to the full sheet
  * is the "Mehr Informationen" chip below it, set as large as the tour cue.
  */
@@ -35,10 +35,8 @@ function shortSections(sections: StudioSection[]): StudioSection[] {
   };
 
   const pitch = blocks("studio").find((b) => b.text)?.text?.[0];
-  const shooting = blocks("daten")
-    .flatMap((b) => b.pairs ?? [])
-    .filter((p) => /Shooting/i.test(p.term));
-  const hours = blocks("oeffnungszeiten").find((b) => b.lines)?.lines;
+  const dimensions = blocks("daten").flatMap((b) => b.pairs ?? []);
+  const hours = blocks("oeffnungszeiten").find((b) => b.lines);
   const rates = blocks("preise").find((b) => b.pairs);
   const address = blocks("anfahrt").find((b) => b.lines)?.lines;
   const contact = blocks("buchung").find((b) => b.links)?.links;
@@ -46,16 +44,19 @@ function shortSections(sections: StudioSection[]): StudioSection[] {
   return [
     // The first sentence of the pitch.
     ...short("studio", pitch ? { text: [pitch] } : undefined),
-    // The shooting area only.
-    ...short("daten", shooting.length ? { pairs: shooting } : undefined),
+    // Both dimensions: the whole studio with kitchen, and the shooting area.
+    ...short("daten", dimensions.length ? { pairs: dimensions } : undefined),
+    // The weekday hours, with the note on weekends and off-hours.
     ...short(
       "oeffnungszeiten",
-      hours ? { lines: hours.slice(0, 1) } : undefined,
+      hours?.lines
+        ? { lines: hours.lines.slice(0, 1), note: hours.note }
+        : undefined,
     ),
-    // Day and half-day rates, with the VAT note.
+    // Every rate (day, half day, extra hours, styling room), with the VAT note.
     ...short(
       "preise",
-      rates ? { pairs: rates.pairs?.slice(0, 2), note: rates.note } : undefined,
+      rates ? { pairs: rates.pairs, note: rates.note } : undefined,
     ),
     // Street and town on one line.
     ...short(
