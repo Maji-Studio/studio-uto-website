@@ -77,20 +77,20 @@ function legalSections({ address }: SiteSettings): StudioSection[] {
         {
           label: "Website-Besuch",
           text: [
-            "Damit die Website ausgeliefert werden kann, verarbeitet unser Server technisch nötige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Seite. Die Website läuft auf einem Server von DigitalOcean.",
+            "Damit die Website ausgeliefert werden kann, verarbeitet unser Server technisch nötige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Seite. Die Website läuft auf einem Server von DigitalOcean in Frankfurt am Main, Deutschland.",
           ],
         },
         {
           label: "Cookies und Tracking",
           text: [
-            "Wir setzen keine Analyse- oder Tracking-Tools ein und selbst keine Cookies für Besucher:innen. Im Browser speichert die Website nur Einstellungen für die Darstellung, bis du den Tab schliesst.",
+            "Wir setzen keine Analyse- oder Tracking-Tools ein. Einstellungen für die Darstellung bleiben bis zum Schliessen des Tabs gespeichert. Der Equipment-Katalog merkt sich deine Auswahl und die Mengen auf diesem Gerät, auch über das Schliessen des Tabs hinaus. Du kannst die Auswahl im Katalog oder über die Website-Daten deines Browsers löschen. Für die Anmeldung im Redaktionsbereich verwenden wir Cookies.",
           ],
         },
         {
           label: "Kontaktformular",
           text: [
-            "Was du ins Kontaktformular schreibst, schickt unser Server über einen Maildienst als Email an uns. Auf der Website speichern wir die Angaben nicht. Wir nutzen sie nur, um deine Anfrage zu beantworten und die Buchung abzuwickeln.",
-            "Damit niemand das Formular missbraucht, merkt sich der Server deine IP-Adresse höchstens zehn Minuten.",
+            "Was du ins Kontaktformular schreibst, schickt unser Server über den Maildienst Resend als E-Mail an uns. Auf der Website speichern wir die Angaben nicht. Wir nutzen sie nur, um deine Anfrage zu beantworten und die Buchung abzuwickeln.",
+            "Zum Schutz vor Missbrauch zählt der Server die Formularversuche pro IP-Adresse innerhalb von zehn Minuten. Abgelaufene Zähler werden bei der nächsten Prüfung einer Formularanfrage aus dem Arbeitsspeicher gelöscht.",
           ],
         },
         {
@@ -102,7 +102,7 @@ function legalSections({ address }: SiteSettings): StudioSection[] {
         {
           label: "Externe Dienste",
           text: [
-            "Links zu Instagram, Google Maps und den Websites der Beteiligten führen zu anderen Anbietern. Sobald du sie öffnest, gelten deren Datenschutzbestimmungen.",
+            "Beim Öffnen des Equipment-Katalogs ruft dein Browser die aktuelle Liste direkt von Google Sheets ab. Google erhält dabei unter anderem deine IP-Adresse. Links zu Instagram, Google Maps und den Websites der Beteiligten führen zu anderen Anbietern. Sobald du sie öffnest, gelten deren Datenschutzbestimmungen.",
           ],
         },
         {
