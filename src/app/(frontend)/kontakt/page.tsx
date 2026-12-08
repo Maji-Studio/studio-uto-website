@@ -15,7 +15,7 @@ export const generateMetadata = () =>
     path: "/kontakt/",
     title: "Kontakt",
     description:
-      "Kontakt & Buchung — Studio Uto, Fotostudio zur Miete an der Flüelastrasse 16, 8048 Zürich.",
+      "Kontakt & Buchung für Studio Uto, Fotostudio zur Miete an der Flüelastrasse 16, 8048 Zürich.",
   });
 
 /*

@@ -10,7 +10,7 @@ export const generateMetadata = () =>
     path: "/information/",
     title: "Information",
     description:
-      "Information — Studio Uto im Atelier Uto, Flüelastrasse 16, 8048 Zürich: Daten, Ausstattung, Öffnungszeiten, Preise, Anfahrt, Buchung und Kontakt.",
+      "Alles zu Studio Uto im Atelier Uto, Flüelastrasse 16, 8048 Zürich: Daten, Ausstattung, Öffnungszeiten, Preise, Anfahrt, Buchung und Kontakt.",
   });
 
 export default async function InformationPage() {
