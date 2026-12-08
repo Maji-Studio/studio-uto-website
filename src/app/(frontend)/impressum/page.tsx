@@ -89,7 +89,7 @@ function legalSections({ address }: SiteSettings): StudioSection[] {
         {
           label: "Kontaktformular",
           text: [
-            "Was du ins Kontaktformular schreibst, schickt unser Server über den Maildienst Resend als E-Mail an uns. Auf der Website speichern wir die Angaben nicht. Wir nutzen sie nur, um deine Anfrage zu beantworten und die Buchung abzuwickeln.",
+            "Was du ins Kontaktformular schreibst, schickt unser Server als E-Mail an uns. Die E-Mail läuft über Google Workspace, wo auch unser Postfach liegt. Auf der Website speichern wir die Angaben nicht. Wir nutzen sie nur, um deine Anfrage zu beantworten und die Buchung abzuwickeln.",
             "Zum Schutz vor Missbrauch zählt der Server die Formularversuche pro IP-Adresse innerhalb von zehn Minuten. Abgelaufene Zähler werden bei der nächsten Prüfung einer Formularanfrage aus dem Arbeitsspeicher gelöscht.",
           ],
         },
@@ -108,7 +108,7 @@ function legalSections({ address }: SiteSettings): StudioSection[] {
         {
           label: "Deine Rechte",
           text: [
-            "Du kannst Auskunft über deine Daten verlangen und sie berichtigen oder löschen lassen. Schreib uns dafür eine Email.",
+            "Du kannst Auskunft über deine Daten verlangen und sie berichtigen oder löschen lassen. Schreib uns dafür eine E-Mail.",
           ],
           links: [mail],
         },
