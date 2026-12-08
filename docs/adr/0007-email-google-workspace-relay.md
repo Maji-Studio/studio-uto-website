@@ -23,6 +23,8 @@ ADR 0006 sent production mail through Resend, from a sender on the site's own do
 - Existing SPF and DKIM for studio-uto.ch already cover relayed mail. No DNS change is needed for the relay. A DMARC record (`p=none` to start) is still missing.
 - The VPS must reach `smtp-relay.gmail.com` on TCP 587. Some providers, DigitalOcean among them, block outbound SMTP ports on new accounts (see ADR 0006). If 587 stays closed, this decision fails and needs a provider that sends over HTTPS.
 - If the VPS gets a new IP address, mail stops until the relay rule in Google Admin is updated.
-- The server's `shared/.env` must hold `SMTP_HOST` before this code deploys, because production refuses to start without it.
+- The server's `shared/.env` must hold `SMTP_HOST` before this code deploys, because production refuses to start without it. Releases from before the switch read the same file and fall back to SMTP without TLS, which Google refuses, so mail fails between the refresh and the deploy and after a rollback to such a release.
+- The SMTP connection times out after a few seconds, before the contact form's 15 s browser deadline, so a stalled relay produces an error instead of a late delivery that the visitor retries.
+- The test send in `setup-infra.sh` (and the README) proves the relay from the VPS without the app. A TCP check alone does not show that Google accepts the sender.
 - Google Workspace relay limits apply (per user and per day). A small studio stays far below them, but booking reminders should be checked against them later.
 - Mail no longer depends on the site's hostname, so the switch from `studiouto.maji.studio` to `studio-uto.ch` does not touch mail.

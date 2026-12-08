@@ -22,6 +22,12 @@ export function createEmailAdapter(
       port: Number(env.SMTP_PORT || (production ? 587 : 1025)),
       secure: false,
       requireTLS: production,
+      // Google's relay rejects a bare host name in EHLO, so greet as the sender's domain.
+      name: EMAIL_FROM_ADDRESS.split("@").pop(),
+      // The contact form gives up after 15 s; fail first rather than deliver after a retry.
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 8000,
     },
   });
 }

@@ -81,14 +81,19 @@ The contact form and Payload's password resets send through the Nodemailer adapt
 
 The password reset mail is German and lives in `src/payload/collections/Users/emails/forgotPassword.ts`. Its link starts with `NEXT_PUBLIC_SERVER_URL`. The contact page sends to `contact@studio-uto.ch` and sets the visitor's address as `Reply-To`.
 
-Setting up the relay is a one-time job for a person with Google Admin access. `./scripts/setup-infra.sh` walks through the first three steps.
+Setting up the relay is a one-time job for a person with Google Admin access. `./scripts/setup-infra.sh` walks through steps 1 to 4.
 
 1. Check that the VPS reaches the relay: `ssh uto@<host> 'timeout 5 bash -c "</dev/tcp/smtp-relay.gmail.com/587"' && echo open`. If it fails, the provider blocks outbound SMTP and has to open port 587.
 2. In Google Admin → Apps → Google Workspace → Gmail → Routing → SMTP relay service, add a rule: allowed senders "Only addresses in my domains", only accept mail from the VPS IP address (and its IPv6 address, if it has one), require TLS encryption, SMTP authentication off.
-3. Add a DMARC record for `studio-uto.ch` at dnh.net: TXT `_dmarc` → `v=DMARC1; p=none;`. The existing SPF (`include:_spf.google.com`) and the `google._domainkey` DKIM key already cover relayed mail.
-4. Refresh the server's `shared/.env` from `.env.tpl` **before** deploying the relay code. Production refuses to start without `SMTP_HOST`, and every push to `main` deploys.
-5. After the deploy, send an enquiry through the contact form, reply to it in Gmail to check that the reply goes to the visitor, and request a password reset in `/admin`.
-6. Then delete the Resend API key and the `studiouto.maji.studio` domain in Resend, and remove `RESEND_API_KEY` from the production 1Password item.
+3. Send a test mail from the VPS and check that it arrives. The URL path sets the EHLO name, which Google needs to be a domain:
+   ```sh
+   printf 'From: Studio Uto <contact@studio-uto.ch>\nTo: <you>\nSubject: Relay test\n\nTest.\n' |
+     ssh uto@<host> "curl -sS --crlf --ssl-reqd --url smtp://smtp-relay.gmail.com:587/studio-uto.ch --mail-from contact@studio-uto.ch --mail-rcpt <you> --upload-file -"
+   ```
+4. Add a DMARC record for `studio-uto.ch` at dnh.net: TXT `_dmarc` → `v=DMARC1; p=none;`. The existing SPF (`include:_spf.google.com`) and the `google._domainkey` DKIM key already cover relayed mail.
+5. Switch only after step 3 delivered. Refresh the server's `shared/.env` from `.env.tpl` (the "Production secrets" stage of the setup script, which restarts the app), then merge the relay change right away. Production refuses to start without `SMTP_HOST`, and every push to `main` deploys. Between the refresh and the deploy, mail fails: releases from before the switch fall back to SMTP without TLS, which Google refuses. The same holds after a rollback to such a release. Do the switch before studio-uto.ch points at the VPS.
+6. After the deploy, send an enquiry through the contact form, reply to it in Gmail to check that the reply goes to the visitor, and request a password reset in `/admin`.
+7. Then delete the Resend API key and the `studiouto.maji.studio` domain in Resend, and remove `RESEND_API_KEY` from the production 1Password item.
 
 For the contact form, create a managed Cloudflare Turnstile widget for `studiouto.maji.studio` and add the public website hostnames to that widget before launch. Store `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the `studio-uto-website env production` 1Password item. The production environment sync includes both fields in `/srv/studio-uto/shared/.env`. Restart `studio-uto` to enable the widget. The page offers the direct address until both keys and `SMTP_HOST` are configured.
 

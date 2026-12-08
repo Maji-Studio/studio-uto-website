@@ -328,6 +328,28 @@ if [[ -z "$(dig +short TXT _dmarc.studio-uto.ch @1.1.1.1)" ]]; then
   note "    TXT  _dmarc              → v=DMARC1; p=none;"
 fi
 pause "Relay rule saved? Press Enter to continue"
+if confirm "Send a test mail through the relay from the server now?"; then
+  printf '  %sSend it to:%s ' "$BOLD" "$RESET"
+  read -r TEST_TO || exit 1
+  until [[ "$TEST_TO" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$ ]]; do
+    printf '  %sA plain address, like name@example.com:%s ' "$BOLD" "$RESET"
+    read -r TEST_TO || exit 1
+  done
+  # The URL path sets the EHLO name; Google's relay rejects a bare host name.
+  if ssh -o BatchMode=yes "uto@$SERVER_HOST" \
+    "curl -sS --crlf --ssl-reqd --url smtp://smtp-relay.gmail.com:587/studio-uto.ch --mail-from contact@studio-uto.ch --mail-rcpt '$TEST_TO' --upload-file -" <<MAIL
+From: Studio Uto <contact@studio-uto.ch>
+To: $TEST_TO
+Subject: Test von studio-uto-website
+
+Der Google-Relay ist eingerichtet. Diese Mail kam vom Setup-Wizard.
+MAIL
+  then
+    say "✓ Google accepted the mail. Check the inbox of $TEST_TO."
+  else
+    warn "Google refused the mail. Check the relay rule's IP address and TLS setting, then re-run this stage."
+  fi
+fi
 
 stage "Production secrets"
 say "Saves the production item in 1Password, then writes the server's .env from it."

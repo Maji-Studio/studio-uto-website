@@ -27,6 +27,10 @@ describe("SMTP configuration", () => {
           port: expectedPort,
           secure: false,
           requireTLS: tls,
+          name: "studio-uto.ch",
+          connectionTimeout: 5000,
+          greetingTimeout: 5000,
+          socketTimeout: 8000,
         },
       });
     },
