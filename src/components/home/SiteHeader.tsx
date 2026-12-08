@@ -48,7 +48,7 @@ export default function SiteHeader({ settings, path }: Props) {
             className="chip"
             href="/"
             data-label="STUDIO UTO"
-            aria-label={`${settings.name} — Startseite`}
+            aria-label={`${settings.name}, Startseite`}
           >
             STUDIO UTO
           </a>

@@ -7,7 +7,7 @@ export const sections: SeedSection[] = [
     navLabel: "Studio",
     blocks: [
       {
-        text: "Studio Uto ist ein Mietstudio für Foto- und Videoproduktionen in Zürich-Altstetten — auch für Workshops, Ausstellungen und andere Veranstaltungen geeignet.\n\nDie Shooting-Fläche misst 7 × 7 m bei 5.7 m Raumhöhe, mit raumhohen Fenstern, Betonboden in Terrazzo-Optik und Verdunklung über Rollladen und Moltonvorhänge.",
+        text: "Studio Uto ist ein Mietstudio für Foto- und Videoproduktionen in Zürich-Altstetten, auch geeignet für Workshops, Ausstellungen und andere Veranstaltungen.\n\nDie Shooting-Fläche misst 7 × 7 m bei 5.7 m Raumhöhe, mit raumhohen Fenstern, Betonboden in Terrazzo-Optik und Verdunklung über Rollladen und Moltonvorhänge.",
       },
       {
         links: [
@@ -44,7 +44,7 @@ export const sections: SeedSection[] = [
       {
         label: "Verdunklung",
         lines:
-          "Über Rollladen möglich — zusätzlich lichtdichte, schwarze Moltonvorhänge vorhanden",
+          "Über Rollladen möglich, dazu lichtdichte, schwarze Moltonvorhänge",
       },
       {
         label: "Equipment inbegriffen",
@@ -82,7 +82,7 @@ export const sections: SeedSection[] = [
         galleryImages: [
           {
             path: "src/assets/studio/sicht-von-der-kueche.jpg",
-            alt: "Shooting-Fläche, Sicht von der Küche aus — weisse Wand, raumhohe Fenster und Moltonvorhänge.",
+            alt: "Shooting-Fläche, Sicht von der Küche aus: weisse Wand, raumhohe Fenster und Moltonvorhänge.",
           },
           {
             path: "src/assets/studio/shooting-flaeche.jpg",
@@ -159,7 +159,7 @@ export const sections: SeedSection[] = [
     title: "Atelier Uto",
     blocks: [
       {
-        text: "Das Studio liegt im 3. Stock des Atelier Uto an der Flüelastrasse 16 — einer lebendigen Genossenschaft aus Designer:innen, Filmemacher:innen, Musiker:innen, Programmierer:innen, Goldschmied:innen, Künstler:innen und vielen mehr. Hier entstehen Ideen, Projekte und Freundschaften.",
+        text: "Das Studio liegt im 3. Stock des Atelier Uto an der Flüelastrasse 16, einer lebendigen Genossenschaft aus Designer:innen, Filmemacher:innen, Musiker:innen, Programmierer:innen, Goldschmied:innen, Künstler:innen und vielen mehr. Hier entstehen Ideen, Projekte und Freundschaften.",
       },
     ],
   },

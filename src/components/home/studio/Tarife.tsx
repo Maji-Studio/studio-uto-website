@@ -24,7 +24,7 @@ export default function Tarife({ sections, settings }: Props) {
     return {
       name: term.replace(/\s*\(.*\)/, ""),
       amount: amount.replace(/^CHF\s*/, ""),
-      detail: [bracket, amount].filter(Boolean).join(" — "),
+      detail: [bracket, amount].filter(Boolean).join(" · "),
     };
   });
   const mail = `mailto:${settings.contact.email}`;

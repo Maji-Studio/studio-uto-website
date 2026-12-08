@@ -13,7 +13,7 @@ export const generateMetadata = () =>
     path: "/impressionen/",
     title: "Impressionen",
     description:
-      "Impressionen — eine Auswahl von Arbeiten und Kollaborationen aus dem kreativen Netzwerk von Studio Uto.",
+      "Impressionen: eine Auswahl von Arbeiten und Kollaborationen aus dem kreativen Netzwerk von Studio Uto.",
   });
 
 export default async function ImpressionenPage() {
