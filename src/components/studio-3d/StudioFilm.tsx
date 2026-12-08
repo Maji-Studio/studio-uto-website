@@ -1,4 +1,4 @@
-// The film: one stage, four scenes to click through. Each scene is a new
+// The film: one stage, three scenes to click through. Each scene is a new
 // shot, with its own light and its own camera.
 //
 // On the homepage the film starts as the hero photo (`hero`). A click opens

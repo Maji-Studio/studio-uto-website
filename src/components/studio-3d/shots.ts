@@ -30,12 +30,6 @@ export const shots: Record<ScenarioId, Shot> = {
     wide: { fit: 30, rise: 14, at: [0.7, 0.47] },
     tall: { fit: 17, at: [0.5, 0.45] },
   },
-  abend: {
-    // From above the kitchen corner.
-    pose: { position: [36, 30, 50], target: [0, 1.6, 0], fov: 12 },
-    wide: { fit: 36, rise: 22, at: [0.68, 0.55] },
-    tall: { fit: 21, at: [0.5, 0.47] },
-  },
   dunkel: {
     // From the east, over the kitchen: the whole shooting wall with the
     // set at its foot.

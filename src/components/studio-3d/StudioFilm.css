@@ -210,7 +210,7 @@ button.chip[aria-pressed="true"] {
     min-height: 44px;
   }
 }
-/* The narrowest phones: the four scenes fill the row, and a tap on the
+/* The narrowest phones: the scene buttons fill the row, and a tap on the
    picture is the way to the next one. */
 @media (max-width: 370px) {
   .film__dock .film__arrow {

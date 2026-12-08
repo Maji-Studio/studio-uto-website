@@ -10,7 +10,7 @@ export const generateMetadata = () =>
     path: "/studio-3d/",
     title: "Studio Tour",
     description:
-      "Das Studio Uto als Modell in vier Stimmungen: Tageslicht, Abendsonne, verdunkelt fürs Shooting und eingerichtet für ein Event.",
+      "Das Studio Uto als Modell in drei Stimmungen: Tageslicht, verdunkelt fürs Shooting und eingerichtet für ein Event.",
   });
 
 export default async function Studio3DPage() {
