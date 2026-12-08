@@ -7,6 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const generateMetadata = () =>
   pageMetadata({
+    path: "/information/",
     title: "Information",
     description:
       "Information — Studio Uto im Atelier Uto, Flüelastrasse 16, 8048 Zürich: Daten, Ausstattung, Öffnungszeiten, Preise, Anfahrt, Buchung und Kontakt.",

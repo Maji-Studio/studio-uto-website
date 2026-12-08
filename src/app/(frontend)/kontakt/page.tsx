@@ -9,6 +9,7 @@ import "./page.css";
 
 export const generateMetadata = () =>
   pageMetadata({
+    path: "/kontakt/",
     title: "Kontakt",
     description:
       "Kontakt & Buchung — Studio Uto, Fotostudio zur Miete an der Flüelastrasse 16, 8048 Zürich.",

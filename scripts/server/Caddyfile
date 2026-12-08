@@ -1,9 +1,29 @@
 {
 	__EMAIL_DIRECTIVE__
 }
+# URLs of the old Webflow site (www.studio-uto.ch, sitemap of 2026-12-08) that
+# the new site does not have. Both hosts import this, so an old link reaches its
+# new page in one hop.
+(legacy_redirects) {
+	# Exists, but with the trailing slash; saves the extra hop through Next.
+	@legacy_kontakt path /kontakt
+	redir @legacy_kontakt https://__DOMAIN__/kontakt/ permanent
+	# The AGB page only linked this PDF.
+	@legacy_agb path /agb /agb/
+	redir @legacy_agb https://__DOMAIN__/agb-studio-uto.pdf permanent
+	@legacy_search path /search /search/
+	redir @legacy_search https://__DOMAIN__/ permanent
+	# Equipment catalogue: /equipment/katalog, /equipment/alles (?590a932c_page=N)
+	# and 13 category pages. No equipment page yet, so send visitors to the
+	# included equipment and keep it temporary (302). When an equipment page
+	# ships, point this at it and make it permanent.
+	@legacy_equipment path /equipment /equipment/*
+	redir @legacy_equipment https://__DOMAIN__/information/#daten
+}
 __DOMAIN__ {
 	__TLS_DIRECTIVE__
 	encode zstd gzip
+	import legacy_redirects
 	@first_user path /admin/create-first-user* /api/users/first-register*
 	handle @first_user {
 		respond 404

@@ -200,7 +200,8 @@ tls_directive='# Public ACME certificates'
 if [[ "${TLS_INTERNAL:-0}" == 1 ]]; then tls_directive='tls internal'; fi
 www_block=''
 if [[ "${WWW_REDIRECT:-1}" == 1 ]]; then
-  www_block=$(printf 'www.%s {\n\t%s\n\tredir https://%s{uri} permanent\n}' "$DOMAIN" "$tls_directive" "$DOMAIN")
+  # Old Webflow links go straight to their new page; everything else to the apex.
+  www_block=$(printf 'www.%s {\n\t%s\n\timport legacy_redirects\n\tredir https://%s{uri} permanent\n}' "$DOMAIN" "$tls_directive" "$DOMAIN")
 fi
 caddyfile=$(mktemp)
 render "$SCRIPT_DIR/Caddyfile" "$caddyfile"
