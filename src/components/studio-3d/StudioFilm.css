@@ -239,7 +239,8 @@ button.chip[aria-pressed="true"] {
 
 /* The hero's frame: the photo fills the rest of the first screen, never
    taller than its own 3:2. --studio-sheet-above is the homepage's measure of
-   the wordmark and header above it. */
+   the wordmark and header above it, --studio-sheet-peek the room it leaves
+   below the photo for the first content (StudioSheet.css). */
 .film__hero {
   position: relative;
   display: block;
@@ -248,7 +249,9 @@ button.chip[aria-pressed="true"] {
   width: 100%;
   height: clamp(
     360px,
-    calc(100svh - var(--studio-sheet-above, 240px)),
+    calc(
+      100svh - var(--studio-sheet-above, 240px) - var(--studio-sheet-peek, 0px)
+    ),
     66.667vw
   );
   object-fit: cover;
@@ -258,7 +261,10 @@ button.chip[aria-pressed="true"] {
   .film__hero img {
     height: clamp(
       360px,
-      calc(100svh - var(--studio-sheet-above, 270px)),
+      calc(
+        100svh - var(--studio-sheet-above, 270px) -
+          var(--studio-sheet-peek, 0px)
+      ),
       125vw
     );
   }
