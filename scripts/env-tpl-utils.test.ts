@@ -13,11 +13,6 @@ import { parseInjectedEnv } from "./parseInjectedEnv";
 describe("environment templates", () => {
   it("uses only the local and production items with their app variables", () => {
     expect(ITEM_PREFIX).toBe("studio-uto-website env");
-    const googleFields = [
-      "GOOGLE_CLIENT_ID",
-      "GOOGLE_CLIENT_SECRET",
-      "AUTH_GOOGLE_WORKSPACE_DOMAIN",
-    ];
     const turnstileFields = ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"];
     const production = parseTemplate();
     const local = parseTemplate(".env.local.tpl");
@@ -30,7 +25,6 @@ describe("environment templates", () => {
       "SMTP_PORT",
       "EMAIL_FROM_ADDRESS",
       "EMAIL_FROM_NAME",
-      ...googleFields,
       ...turnstileFields,
     ]);
     expect(local.map(({ name }) => name)).toEqual([
@@ -41,7 +35,6 @@ describe("environment templates", () => {
       "SMTP_PORT",
       "EMAIL_FROM_ADDRESS",
       "EMAIL_FROM_NAME",
-      ...googleFields,
     ]);
     expect(
       local.filter(({ opField }) => opField === null).map(({ name }) => name),
@@ -52,15 +45,9 @@ describe("environment templates", () => {
       "EMAIL_FROM_NAME",
     ]);
     expect(templateOpFieldNames()).toEqual(
-      new Set([
-        ...REQUIRED_PRODUCTION_VARS,
-        ...googleFields,
-        ...turnstileFields,
-      ]),
+      new Set([...REQUIRED_PRODUCTION_VARS, ...turnstileFields]),
     );
-    expect(templateOpFieldNames(".env.local.tpl")).toEqual(
-      new Set([...REQUIRED_LOCAL_VARS, ...googleFields]),
-    );
+    expect(templateOpFieldNames(".env.local.tpl")).toEqual(REQUIRED_LOCAL_VARS);
     for (const [file, item] of [
       [".env.tpl", "production"],
       [".env.local.tpl", "local"],
@@ -69,7 +56,7 @@ describe("environment templates", () => {
         /op:\/\/[^/]+\/([^/]+)\//g,
       );
       expect([...refs].map((match) => match[1])).toEqual(
-        Array(file === ".env.tpl" ? 9 : 6).fill(`${ITEM_PREFIX} ${item}`),
+        Array(file === ".env.tpl" ? 6 : 3).fill(`${ITEM_PREFIX} ${item}`),
       );
     }
   });

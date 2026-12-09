@@ -1,4 +1,3 @@
-import { googleEndpoints } from "../../auth/google/endpoints";
 import type { CollectionConfig } from "payload";
 import { adminFieldAccess, admins } from "../../access/admins";
 import { adminsAndUser } from "./access/adminsAndUser";
@@ -12,7 +11,6 @@ import { ensureFirstUserIsAdmin } from "./hooks/ensureFirstUserIsAdmin";
 
 export const Users: CollectionConfig = {
   slug: "users",
-  endpoints: googleEndpoints,
   auth: {
     useAPIKey: true,
     tokenExpiration: 172800,

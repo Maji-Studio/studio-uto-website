@@ -31,7 +31,6 @@
     "@payloadcms/ui": "4.0.0-beta.5",
     "cross-env": "10.1.0",
     "graphql": "^16.8.1",
-    "jose": "6.2.12",
     "motion": "^12.40.0",
     "next": "16.4.2",
     "payload": "4.0.0-beta.5",

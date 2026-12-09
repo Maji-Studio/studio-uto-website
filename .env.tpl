@@ -9,11 +9,6 @@ SMTP_PORT=587
 EMAIL_FROM_ADDRESS=contact@studio-uto.ch
 EMAIL_FROM_NAME="Studio Uto"
 
-# Optional Google Workspace sign-in for the CMS. Set all three to enable it.
-GOOGLE_CLIENT_ID="op://Environment Variables/studio-uto-website env production/GOOGLE_CLIENT_ID"
-GOOGLE_CLIENT_SECRET="op://Environment Variables/studio-uto-website env production/GOOGLE_CLIENT_SECRET"
-AUTH_GOOGLE_WORKSPACE_DOMAIN="op://Environment Variables/studio-uto-website env production/AUTH_GOOGLE_WORKSPACE_DOMAIN"
-
 # Optional contact form verification.
 TURNSTILE_SITE_KEY="op://Environment Variables/studio-uto-website env production/TURNSTILE_SITE_KEY"
 TURNSTILE_SECRET_KEY="op://Environment Variables/studio-uto-website env production/TURNSTILE_SECRET_KEY"
