@@ -87,7 +87,9 @@
   font-size: var(--type-chip);
 }
 
-.cform__date-columns > .contact-date:nth-child(even) .contact-date__calendar {
+.cform__date-columns:not(.cform__date-columns--timed)
+  > :nth-child(even)
+  .contact-date__calendar {
   inset-inline-start: auto;
   inset-inline-end: 0;
 }

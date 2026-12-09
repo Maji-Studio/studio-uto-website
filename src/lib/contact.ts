@@ -89,6 +89,33 @@ export const contactDateOptions = [
   { value: "offen", label: "Noch offen" },
 ] as const;
 
+export const contactSingleDayDurationOptions = [
+  { value: "halber-tag", label: "Halber Tag" },
+  { value: "ein-tag", label: "Ganzer Tag" },
+] as const;
+
+export function contactTimeMinutes(value: unknown): number | null {
+  if (
+    typeof value !== "string" ||
+    value.length !== 5 ||
+    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)
+  ) {
+    return null;
+  }
+  return Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+}
+
+export function contactSingleDayRate(minutes: number): string {
+  const [halfDay, fullDay] = contactSingleDayDurationOptions;
+  if (minutes <= 4 * 60) return halfDay.label;
+  if (minutes <= 10 * 60) return fullDay.label;
+  return `${fullDay.label} plus Zusatzstunden`;
+}
+
+export function contactWholeDayRate(days: number): string {
+  return days === 1 ? "1 ganzer Miettag" : `${days} ganze Miettage`;
+}
+
 export const contactDurationOptions = [
   { value: "halber-tag", label: "Ein halber Tag", days: 1 },
   { value: "ein-tag", label: "1 Tag", days: 1 },

@@ -2,25 +2,28 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { contactDurationOptions } from "@/lib/contact";
 import "./ContactDurationField.css";
 
-const fieldId = "contact-mietdauer";
-const labelId = `${fieldId}-label`;
-const listId = `${fieldId}-optionen`;
-const errorId = `${fieldId}-hinweis`;
-const choices = [
-  { value: "", label: "Bitte wählen" },
-  ...contactDurationOptions,
-];
-const lastIndex = choices.length - 1;
-
 export default function ContactDurationField({
   value,
   onChange,
   disabled,
+  id = "contact-mietdauer",
+  name = "mietdauer",
+  label = "Wie lange brauchst du das Studio?",
+  options = contactDurationOptions,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  id?: string;
+  name?: string;
+  label?: string;
+  options?: readonly { value: string; label: string }[];
 }) {
+  const labelId = `${id}-label`;
+  const listId = `${id}-optionen`;
+  const errorId = `${id}-hinweis`;
+  const choices = [{ value: "", label: "Bitte wählen" }, ...options];
+  const lastIndex = choices.length - 1;
   const controlRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const search = useRef({ text: "", time: 0 });
@@ -54,7 +57,7 @@ export default function ContactDurationField({
         .getElementById(`${listId}-${activeIndex}`)
         ?.scrollIntoView({ block: "nearest" });
     }
-  }, [open, activeIndex]);
+  }, [open, activeIndex, listId]);
 
   function choose(index: number) {
     const next = choices[index].value;
@@ -127,13 +130,13 @@ export default function ContactDurationField({
 
   return (
     <div className="cform__field cform-duration">
-      <label id={labelId} htmlFor={fieldId}>
-        Wie lange brauchst du das Studio?
+      <label id={labelId} htmlFor={id}>
+        {label}
       </label>
       <div className="cform-duration__control" ref={controlRef}>
         <button
           ref={triggerRef}
-          id={fieldId}
+          id={id}
           type="button"
           role="combobox"
           className="cform-duration__trigger"
@@ -187,7 +190,7 @@ export default function ContactDurationField({
         </ul>
         <select
           className="cform-duration__value"
-          name="mietdauer"
+          name={name}
           required
           disabled={disabled}
           tabIndex={-1}

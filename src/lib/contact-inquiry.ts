@@ -5,6 +5,10 @@ import {
   contactHairMakeupRoom,
   contactInputFields,
   contactMessageField,
+  contactSingleDayDurationOptions,
+  contactSingleDayRate,
+  contactTimeMinutes,
+  contactWholeDayRate,
 } from "./contact";
 
 type Fields = Record<string, unknown>;
@@ -35,15 +39,69 @@ function parsePeriod(from: unknown, to: unknown) {
   const end = isEmpty(to) ? start : parseDate(to);
   if (!start || !end || end < start) return null;
 
-  const formattedStart = swissDate.format(start);
+  const startDate = swissDate.format(start);
+  const endDate = swissDate.format(end);
   const days = (end.getTime() - start.getTime()) / dayInMilliseconds + 1;
   return {
     days,
-    label:
-      days === 1
-        ? formattedStart
-        : `${formattedStart} bis ${swissDate.format(end)}`,
+    startDate,
+    endDate,
+    label: days === 1 ? startDate : `${startDate} bis ${endDate}`,
   };
+}
+
+function exactPeriodLabel({
+  from,
+  to,
+  fromTime,
+  toTime,
+  duration,
+}: {
+  from: unknown;
+  to: unknown;
+  fromTime: unknown;
+  toTime: unknown;
+  duration: unknown;
+}) {
+  const period = parsePeriod(from, to);
+  if (!period) return null;
+
+  const startMinutes = contactTimeMinutes(fromTime);
+  const endMinutes = contactTimeMinutes(toTime);
+  if (
+    (!isEmpty(fromTime) && startMinutes === null) ||
+    (!isEmpty(toTime) && endMinutes === null)
+  ) {
+    return null;
+  }
+
+  const startTime = startMinutes === null ? "" : String(fromTime);
+  const endTime = endMinutes === null ? "" : String(toTime);
+  if (period.days !== 1) {
+    const start = startTime
+      ? `${period.startDate}, ${startTime}`
+      : period.startDate;
+    const end = endTime ? `${period.endDate}, ${endTime}` : period.endDate;
+    return `${start} bis ${end} · ${contactWholeDayRate(period.days)}`;
+  }
+
+  if (startMinutes !== null && endMinutes !== null) {
+    const minutes = endMinutes - startMinutes;
+    if (minutes <= 0) return null;
+    return `${period.startDate}, ${startTime} bis ${endTime} · ${contactSingleDayRate(minutes)}`;
+  }
+
+  const choice = contactSingleDayDurationOptions.find(
+    ({ value }) => value === duration,
+  );
+  if (!choice) return null;
+
+  const time = startTime
+    ? ` ab ${startTime}`
+    : endTime
+      ? ` bis ${endTime}`
+      : "";
+  return `${period.startDate}${time} · ${choice.label}`;
 }
 
 function summarizeBooking(body: Fields) {
@@ -51,20 +109,42 @@ function summarizeBooking(body: Fields) {
     return ["Terminwunsch: Noch offen"];
   }
 
-  const period = parsePeriod(body.terminVon, body.terminBis);
-  if (!period) return null;
-
   if (body.terminart === "konkret") {
-    const lines = [`Terminwunsch: ${period.label}`];
-    if (!isEmpty(body.alternativVon) || !isEmpty(body.alternativBis)) {
-      const alternative = parsePeriod(body.alternativVon, body.alternativBis);
+    const requested = exactPeriodLabel({
+      from: body.terminVon,
+      to: body.terminBis,
+      fromTime: body.terminVonZeit,
+      toTime: body.terminBisZeit,
+      duration: body.mietdauer,
+    });
+    if (!requested) return null;
+
+    const lines = [`Terminwunsch: ${requested}`];
+    if (
+      [
+        body.alternativVon,
+        body.alternativBis,
+        body.alternativVonZeit,
+        body.alternativBisZeit,
+      ].some((value) => !isEmpty(value))
+    ) {
+      const alternative = exactPeriodLabel({
+        from: body.alternativVon,
+        to: body.alternativBis,
+        fromTime: body.alternativVonZeit,
+        toTime: body.alternativBisZeit,
+        duration: body.alternativMietdauer,
+      });
       if (!alternative) return null;
-      lines.push(`Alternativtermin: ${alternative.label}`);
+      lines.push(`Alternativtermin: ${alternative}`);
     }
     return lines;
   }
 
   if (body.terminart !== "flexibel" || isEmpty(body.terminBis)) return null;
+  const period = parsePeriod(body.terminVon, body.terminBis);
+  if (!period) return null;
+
   const duration = contactDurationOptions.find(
     ({ value }) => value === body.mietdauer,
   );

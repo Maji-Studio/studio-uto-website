@@ -1,7 +1,13 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type SubmitEvent,
+} from "react";
 import {
   contactBillingFields,
   contactDateOptions,
@@ -9,8 +15,12 @@ import {
   contactHairMakeupRoom,
   contactInputFields,
   contactMessageField,
+  contactSingleDayDurationOptions,
+  contactSingleDayRate,
   contactSubmitPath,
+  contactTimeMinutes,
   contactTurnstileAction,
+  contactWholeDayRate,
 } from "@/lib/contact";
 import ContactDateField from "./ContactDateField";
 import ContactDurationField from "./ContactDurationField";
@@ -48,6 +58,92 @@ type DateMode = (typeof contactDateOptions)[number]["value"];
 type TextField =
   | (typeof contactInputFields)[number]
   | (typeof contactBillingFields)[number];
+type BookingTimes = { start: string; end: string };
+
+const emptyTimes: BookingTimes = { start: "", end: "" };
+const endTimeError = "Die Endzeit muss nach der Startzeit liegen.";
+
+function isSingleDay(start: string, end: string) {
+  return start !== "" && (end === "" || end === start);
+}
+
+function sameDayMinutes(start: string, end: string, times: BookingTimes) {
+  if (!isSingleDay(start, end)) return null;
+  const from = contactTimeMinutes(times.start);
+  const to = contactTimeMinutes(times.end);
+  return from === null || to === null ? null : to - from;
+}
+
+function estimatedRate(start: string, end: string, minutes: number | null) {
+  if (start && end > start) {
+    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    return contactWholeDayRate(days);
+  }
+  return minutes !== null && minutes > 0 ? contactSingleDayRate(minutes) : "";
+}
+
+function ContactDateTimeField({
+  time,
+  ...date
+}: ComponentProps<typeof ContactDateField> & {
+  time?: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+  };
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const error = time?.error;
+  const timeId = `${date.id}-zeit`;
+  const errorId = `${timeId}-hinweis`;
+
+  useEffect(() => {
+    input.current?.setCustomValidity(error ?? "");
+  }, [error]);
+
+  return (
+    <div className={time ? "cform__date-time" : undefined}>
+      <ContactDateField {...date} />
+      {time && (
+        <div>
+          <label
+            className="cform__field cform__field--floating cform__time"
+            htmlFor={timeId}
+          >
+            <input
+              ref={input}
+              id={timeId}
+              name={`${date.name}Zeit`}
+              type="time"
+              value={time.value}
+              aria-label={time.label}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
+              onInput={(event) => time.onChange(event.currentTarget.value)}
+            />
+            <span>
+              Uhrzeit <small>(optional)</small>
+            </span>
+          </label>
+          {error && (
+            <small className="cform__time-error" id={errorId}>
+              {error}
+            </small>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DurationEstimate({ rate }: { rate: string }) {
+  return (
+    <p className="cform__duration-estimate" role="status">
+      Voraussichtliche Mietdauer · {rate}
+    </p>
+  );
+}
 
 function ContactField({ field }: { field: TextField }) {
   const id = `contact-${field.name}`;
@@ -87,10 +183,27 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [duration, setDuration] = useState("");
+  const [singleDayDuration, setSingleDayDuration] = useState("");
+  const [exactTimes, setExactTimes] = useState(emptyTimes);
   const [showAlternative, setShowAlternative] = useState(false);
   const [alternativeStart, setAlternativeStart] = useState("");
   const [alternativeEnd, setAlternativeEnd] = useState("");
+  const [alternativeDuration, setAlternativeDuration] = useState("");
+  const [alternativeTimes, setAlternativeTimes] = useState(emptyTimes);
   const [roomInfoOpen, setRoomInfoOpen] = useState(false);
+  const exactDates = dateMode === "konkret";
+  const exactMinutes = sameDayMinutes(startDate, endDate, exactTimes);
+  const alternativeMinutes = sameDayMinutes(
+    alternativeStart,
+    alternativeEnd,
+    alternativeTimes,
+  );
+  const exactRate = estimatedRate(startDate, endDate, exactMinutes);
+  const alternativeRate = estimatedRate(
+    alternativeStart,
+    alternativeEnd,
+    alternativeMinutes,
+  );
 
   useEffect(() => {
     if (!roomInfoOpen) return;
@@ -155,9 +268,13 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
         setStartDate("");
         setEndDate("");
         setDuration("");
+        setSingleDayDuration("");
+        setExactTimes(emptyTimes);
         setShowAlternative(false);
         setAlternativeStart("");
         setAlternativeEnd("");
+        setAlternativeDuration("");
+        setAlternativeTimes(emptyTimes);
         setRoomInfoOpen(false);
       }
     } catch {
@@ -201,6 +318,8 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   setShowAlternative(false);
                   setAlternativeStart("");
                   setAlternativeEnd("");
+                  setAlternativeDuration("");
+                  setAlternativeTimes(emptyTimes);
                 }}
               />
               {label}
@@ -214,27 +333,65 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             disabled={dateMode === "offen"}
             aria-label="Termindaten"
           >
-            <div className="cform__columns cform__date-columns">
-              <ContactDateField
+            <div
+              className={`cform__columns cform__date-columns${exactDates ? " cform__date-columns--timed" : ""}`}
+            >
+              <ContactDateTimeField
                 id="contact-termin-von"
                 name="terminVon"
-                label={dateMode === "flexibel" ? "Frühestens" : "Beginn"}
+                label={exactDates ? "Beginn" : "Frühestens"}
                 value={startDate}
                 onInput={setStartDate}
                 required
+                time={
+                  exactDates
+                    ? {
+                        label: "Uhrzeit Beginn (optional)",
+                        value: exactTimes.start,
+                        onChange: (start) =>
+                          setExactTimes((times) => ({ ...times, start })),
+                      }
+                    : undefined
+                }
               />
-              <ContactDateField
+              <ContactDateTimeField
                 id="contact-termin-bis"
                 name="terminBis"
-                label={dateMode === "flexibel" ? "Spätestens" : "Bis"}
+                label={exactDates ? "Bis" : "Spätestens"}
                 value={endDate}
                 onInput={setEndDate}
                 min={startDate || undefined}
-                required={dateMode === "flexibel"}
+                required={!exactDates && dateMode === "flexibel"}
+                time={
+                  exactDates
+                    ? {
+                        label: "Uhrzeit Ende (optional)",
+                        value: exactTimes.end,
+                        onChange: (end) =>
+                          setExactTimes((times) => ({ ...times, end })),
+                        error:
+                          exactMinutes !== null && exactMinutes <= 0
+                            ? endTimeError
+                            : undefined,
+                      }
+                    : undefined
+                }
               />
             </div>
 
-            {dateMode === "konkret" && (
+            {exactDates &&
+              isSingleDay(startDate, endDate) &&
+              exactMinutes === null && (
+                <ContactDurationField
+                  value={singleDayDuration}
+                  onChange={setSingleDayDuration}
+                  options={contactSingleDayDurationOptions}
+                  disabled={pending}
+                />
+              )}
+            {exactDates && exactRate && <DurationEstimate rate={exactRate} />}
+
+            {exactDates && (
               <button
                 className="cform__alternative"
                 type="button"
@@ -243,6 +400,8 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                   setShowAlternative(!showAlternative);
                   setAlternativeStart("");
                   setAlternativeEnd("");
+                  setAlternativeDuration("");
+                  setAlternativeTimes(emptyTimes);
                 }}
               >
                 {showAlternative
@@ -251,25 +410,56 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
               </button>
             )}
 
-            {dateMode === "konkret" && showAlternative && (
-              <div className="cform__columns cform__date-columns">
-                <ContactDateField
-                  id="contact-alternativ-von"
-                  name="alternativVon"
-                  label="Alternativer Beginn"
-                  value={alternativeStart}
-                  onInput={setAlternativeStart}
-                  required
-                />
-                <ContactDateField
-                  id="contact-alternativ-bis"
-                  name="alternativBis"
-                  label="Alternativ bis"
-                  value={alternativeEnd}
-                  onInput={setAlternativeEnd}
-                  min={alternativeStart || undefined}
-                />
-              </div>
+            {exactDates && showAlternative && (
+              <>
+                <div className="cform__columns cform__date-columns cform__date-columns--timed">
+                  <ContactDateTimeField
+                    id="contact-alternativ-von"
+                    name="alternativVon"
+                    label="Alternativer Beginn"
+                    value={alternativeStart}
+                    onInput={setAlternativeStart}
+                    required
+                    time={{
+                      label: "Uhrzeit alternativer Beginn (optional)",
+                      value: alternativeTimes.start,
+                      onChange: (start) =>
+                        setAlternativeTimes((times) => ({ ...times, start })),
+                    }}
+                  />
+                  <ContactDateTimeField
+                    id="contact-alternativ-bis"
+                    name="alternativBis"
+                    label="Alternativ bis"
+                    value={alternativeEnd}
+                    onInput={setAlternativeEnd}
+                    min={alternativeStart || undefined}
+                    time={{
+                      label: "Uhrzeit alternatives Ende (optional)",
+                      value: alternativeTimes.end,
+                      onChange: (end) =>
+                        setAlternativeTimes((times) => ({ ...times, end })),
+                      error:
+                        alternativeMinutes !== null && alternativeMinutes <= 0
+                          ? endTimeError
+                          : undefined,
+                    }}
+                  />
+                </div>
+                {isSingleDay(alternativeStart, alternativeEnd) &&
+                  alternativeMinutes === null && (
+                    <ContactDurationField
+                      id="contact-alternativ-mietdauer"
+                      name="alternativMietdauer"
+                      label="Mietdauer am Alternativtermin"
+                      value={alternativeDuration}
+                      onChange={setAlternativeDuration}
+                      options={contactSingleDayDurationOptions}
+                      disabled={pending}
+                    />
+                  )}
+                {alternativeRate && <DurationEstimate rate={alternativeRate} />}
+              </>
             )}
 
             {dateMode === "flexibel" && (

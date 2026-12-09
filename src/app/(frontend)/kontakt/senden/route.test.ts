@@ -176,6 +176,7 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-02-15",
         terminBis: "2027-02-15",
+        mietdauer: "halber-tag",
         alternativVon: "2027-02-18",
         alternativBis: "2027-02-19",
         firma: "Testproduktion AG",
@@ -185,11 +186,146 @@ describe("contact submission", () => {
 
     expect(response.status).toBe(200);
     const { text } = sendEmail.mock.calls[0][0];
-    expect(text).toContain("15.02.2027");
-    expect(text).toContain("18.02.2027");
-    expect(text).toContain("19.02.2027");
+    expect(text).toContain("Terminwunsch: 15.02.2027 · Halber Tag");
+    expect(text).toContain(
+      "Alternativtermin: 18.02.2027 bis 19.02.2027 · 2 ganze Miettage",
+    );
     expect(text).toContain("Testproduktion AG");
     expect(text).toContain("+41 79 000 00 00");
+  });
+
+  it("accepts a full day without an end date", async () => {
+    const { POST } = await import("./route");
+
+    const response = await POST(
+      contactRequest({
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        mietdauer: "ein-tag",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(sendEmail.mock.calls[0][0].text).toContain(
+      "Terminwunsch: 15.02.2027 · Ganzer Tag",
+    );
+  });
+
+  it.each([
+    { from: "00:00", to: "04:00", expected: "Halber Tag" },
+    { from: "08:00", to: "12:01", expected: "Ganzer Tag" },
+    { from: "08:00", to: "18:00", expected: "Ganzer Tag" },
+    {
+      from: "08:00",
+      to: "18:01",
+      expected: "Ganzer Tag plus Zusatzstunden",
+    },
+  ])("classifies $from to $to as $expected", async ({ from, to, expected }) => {
+    const { POST } = await import("./route");
+
+    const response = await POST(
+      contactRequest({
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminVonZeit: from,
+        terminBisZeit: to,
+        mietdauer: "halber-tag",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
+      `Terminwunsch: 15.02.2027, ${from} bis ${to} · ${expected}`,
+    );
+  });
+
+  it.each([
+    { from: "09:00", to: "", expected: "ab 09:00" },
+    { from: undefined, to: "18:00", expected: "bis 18:00" },
+  ])(
+    "keeps a partial time and uses the selected rate ($expected)",
+    async ({ from, to, expected }) => {
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        contactRequest({
+          terminart: "konkret",
+          terminVon: "2027-02-15",
+          terminVonZeit: from,
+          terminBisZeit: to,
+          mietdauer: "ein-tag",
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
+        `Terminwunsch: 15.02.2027 ${expected} · Ganzer Tag`,
+      );
+    },
+  );
+
+  it("keeps the times of a multiday request and classifies a timed single-day alternative", async () => {
+    const { POST } = await import("./route");
+
+    const response = await POST(
+      contactRequest({
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-16",
+        terminVonZeit: "16:00",
+        terminBisZeit: "09:00",
+        alternativVon: "2027-02-18",
+        alternativBis: "2027-02-18",
+        alternativVonZeit: "09:00",
+        alternativBisZeit: "14:00",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(sendEmail.mock.calls[0][0].text.split("\n").slice(0, 2)).toEqual([
+      "Terminwunsch: 15.02.2027, 16:00 bis 16.02.2027, 09:00 · 2 ganze Miettage",
+      "Alternativtermin: 18.02.2027, 09:00 bis 14:00 · Ganzer Tag",
+    ]);
+  });
+
+  it.each([undefined, "2027-02-18"])(
+    "includes the half-day choice for a single-day alternative with end %s",
+    async (alternativBis) => {
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        contactRequest({
+          terminart: "konkret",
+          terminVon: "2027-02-15",
+          terminBis: "2027-02-16",
+          alternativVon: "2027-02-18",
+          alternativBis,
+          alternativMietdauer: "halber-tag",
+        }),
+      );
+
+      expect(response.status).toBe(200);
+      expect(sendEmail.mock.calls[0][0].text).toContain(
+        "Terminwunsch: 15.02.2027 bis 16.02.2027 · 2 ganze Miettage\nAlternativtermin: 18.02.2027 · Halber Tag",
+      );
+    },
+  );
+
+  it("counts all the selected calendar dates for a multiday request", async () => {
+    const { POST } = await import("./route");
+
+    const response = await POST(
+      contactRequest({
+        terminart: "konkret",
+        terminVon: "2027-07-31",
+        terminBis: "2027-08-02",
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
+      "Terminwunsch: 31.07.2027 bis 02.08.2027 · 3 ganze Miettage",
+    );
   });
 
   it("includes the flexible window and the requested consecutive duration separately", async () => {
@@ -231,6 +367,56 @@ describe("contact submission", () => {
       fields: { terminart: "konkret", terminVon: "2027-02-29" },
     },
     {
+      reason: "a missing duration for a concrete single-day request",
+      fields: { terminart: "konkret", terminVon: "2027-02-15" },
+    },
+    {
+      reason: "a partial single-day time without a manual duration",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
+      },
+    },
+    {
+      reason: "an alternative time without its date",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        mietdauer: "ein-tag",
+        alternativVonZeit: "09:00",
+      },
+    },
+    {
+      reason: "a multiday duration for a concrete single-day request",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-15",
+        mietdauer: "zwei-tage",
+      },
+    },
+    {
+      reason: "a missing duration for a single-day alternative",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-16",
+        alternativVon: "2027-02-18",
+      },
+    },
+    {
+      reason: "a multiday duration for a single-day alternative",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-16",
+        alternativVon: "2027-02-18",
+        alternativBis: "2027-02-18",
+        alternativMietdauer: "mehrere-tage",
+      },
+    },
+    {
       reason: "a reversed flexible range",
       fields: { ...flexibleDates, terminBis: "2027-02-14" },
     },
@@ -249,6 +435,47 @@ describe("contact submission", () => {
     expect(verify).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
   });
+
+  it.each(["09:00", "08:59"])(
+    "rejects an equal or earlier single-day end time %s",
+    async (terminBisZeit) => {
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        contactRequest({
+          terminart: "konkret",
+          terminVon: "2027-02-15",
+          terminVonZeit: "09:00",
+          terminBisZeit,
+          mietdauer: "halber-tag",
+        }),
+      );
+
+      expect(response.status).toBe(400);
+      expect(verify).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["9:00", "24:00", "09:60", "09:00\n"])(
+    "rejects an invalid concrete time %j",
+    async (terminVonZeit) => {
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        contactRequest({
+          terminart: "konkret",
+          terminVon: "2027-02-15",
+          terminVonZeit,
+          mietdauer: "halber-tag",
+        }),
+      );
+
+      expect(response.status).toBe(400);
+      expect(verify).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ["multiple addresses", "visitor@example.test, other@example.test"],
