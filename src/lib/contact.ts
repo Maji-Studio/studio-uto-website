@@ -89,6 +89,26 @@ export const contactDateOptions = [
   { value: "offen", label: "Noch offen" },
 ] as const;
 
+const studioCalendar = new Intl.DateTimeFormat("de-CH", {
+  timeZone: "Europe/Zurich",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function contactMinBookingDate(now: Date = new Date()): string {
+  const parts = Object.fromEntries(
+    studioCalendar.formatToParts(now).map(({ type, value }) => [type, value]),
+  );
+  const tomorrow = new Date(0);
+  tomorrow.setUTCFullYear(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day) + 1,
+  );
+  return tomorrow.toISOString().slice(0, 10);
+}
+
 export const contactSingleDayDurationOptions = [
   { value: "halber-tag", label: "Halber Tag" },
   { value: "ein-tag", label: "Ganzer Tag" },

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { contactMinBookingDate } from "@/lib/contact";
 
 const { getPayload, sendEmail } = vi.hoisted(() => ({
   getPayload: vi.fn(),
@@ -54,6 +55,7 @@ function contactRequest(
 beforeEach(() => {
   vi.resetModules();
   vi.resetAllMocks();
+  vi.setSystemTime(new Date("2027-02-14T11:00:00Z"));
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("TURNSTILE_SITE_KEY", "test-site-key");
   vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret-key");
@@ -66,8 +68,21 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe("earliest booking date in Zurich", () => {
+  it.each([
+    ["2026-12-30T23:00:00Z", "2027-01-01"],
+    ["2027-03-27T22:59:59Z", "2027-03-28"],
+    ["2027-03-27T23:00:00Z", "2027-03-29"],
+    ["2027-03-28T22:00:00Z", "2027-03-30"],
+    ["2027-10-30T22:30:00Z", "2027-11-01"],
+  ])("uses the next Swiss calendar day at %s", (now, expected) => {
+    expect(contactMinBookingDate(new Date(now))).toBe(expected);
+  });
 });
 
 describe("contact submission", () => {
@@ -103,7 +118,7 @@ describe("contact submission", () => {
     { scenario: "without any date fields", dateFields: {} },
     {
       scenario: "with stale date fields",
-      dateFields: { terminVon: "2027-02-15", terminBis: "ungueltig" },
+      dateFields: { terminVon: "2027-02-13", terminBis: "ungueltig" },
     },
   ])(
     "accepts an open date $scenario and with no optional contact details",
@@ -121,7 +136,7 @@ describe("contact submission", () => {
       expect(text).toContain("Badenerstrasse 33a");
       expect(text).toContain("8004 Zürich");
       expect(text).not.toContain("Hair and Makeup Room");
-      expect(text).not.toMatch(/15\.02\.2027|ungueltig/);
+      expect(text).not.toMatch(/13\.02\.2027|ungueltig/);
     },
   );
 
@@ -210,6 +225,28 @@ describe("contact submission", () => {
       "Terminwunsch: 15.02.2027 · Ganzer Tag",
     );
   });
+
+  it.each([
+    { now: "2027-03-28T21:59:59Z", status: 200 },
+    { now: "2027-03-28T22:00:00Z", status: 400 },
+  ])(
+    "changes the cutoff at Zurich midnight ($now)",
+    async ({ now, status }) => {
+      vi.setSystemTime(new Date(now));
+      const { POST } = await import("./route");
+
+      const response = await POST(
+        contactRequest({
+          terminart: "konkret",
+          terminVon: "2027-03-29",
+          mietdauer: "ein-tag",
+        }),
+      );
+
+      expect(response.status).toBe(status);
+      expect(sendEmail).toHaveBeenCalledTimes(status === 200 ? 1 : 0);
+    },
+  );
 
   it.each([
     { from: "00:00", to: "04:00", expected: "Halber Tag" },
@@ -365,6 +402,37 @@ describe("contact submission", () => {
     {
       reason: "an invalid calendar date",
       fields: { terminart: "konkret", terminVon: "2027-02-29" },
+    },
+    {
+      reason: "a concrete date in the past",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-13",
+        mietdauer: "halber-tag",
+      },
+    },
+    {
+      reason: "a concrete date on the current day",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-14",
+        terminVonZeit: "15:00",
+        terminBisZeit: "18:00",
+      },
+    },
+    {
+      reason: "a past alternative to a valid concrete date",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        mietdauer: "ein-tag",
+        alternativVon: "2027-02-13",
+        alternativMietdauer: "halber-tag",
+      },
+    },
+    {
+      reason: "a flexible range beginning on the current day",
+      fields: { ...flexibleDates, terminVon: "2027-02-14" },
     },
     {
       reason: "a missing duration for a concrete single-day request",

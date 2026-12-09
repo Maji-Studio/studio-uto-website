@@ -7,7 +7,7 @@ type DateFieldProps = {
   label: string;
   value: string;
   onInput: (value: string) => void;
-  min?: string;
+  min: string;
   required?: boolean;
 };
 
@@ -60,10 +60,10 @@ function parseInput(text: string) {
   return Number.isFinite(date.getTime()) && toIso(date) === iso ? iso : "";
 }
 
-function validationMessage(text: string, value: string, min?: string) {
+function validationMessage(text: string, value: string, min: string) {
   if (text && !value)
     return "Bitte gib ein gültiges Datum im Format TT.MM.JJJJ ein.";
-  if (min && value && value < min)
+  if (value && value < min)
     return `Das Datum muss am oder nach dem ${swissInput(min)} liegen.`;
   return "";
 }
@@ -111,7 +111,7 @@ export default function ContactDateField({
   label,
   value,
   onInput,
-  min,
+  min: minimum,
   required = false,
 }: DateFieldProps) {
   const field = useRef<HTMLDivElement>(null);
@@ -120,23 +120,25 @@ export default function ContactDateField({
   const activeButton = useRef<HTMLButtonElement>(null);
   const focusDay = useRef(false);
   const [draft, setDraft] = useState({ text: swissInput(value), iso: value });
-  const [activeDay, setActiveDay] = useState<Date | null>(null);
+  const [calendarDay, setCalendarDay] = useState<Date | null>(null);
+  const activeDay =
+    calendarDay && toIso(calendarDay) < minimum
+      ? fromIso(minimum)
+      : calendarDay;
   const text = draft.iso === value ? draft.text : swissInput(value);
   const open = activeDay !== null;
   const panelId = `${id}-calendar`;
   const headingId = `${panelId}-heading`;
   const hintId = `${id}-format`;
-  const minimum = min || "0001-01-01";
-
   useEffect(() => {
-    input.current?.setCustomValidity(validationMessage(text, value, min));
-  }, [text, value, min]);
+    input.current?.setCustomValidity(validationMessage(text, value, minimum));
+  }, [text, value, minimum]);
 
   useEffect(() => {
     const form = input.current?.form;
     const reset = () => {
       setDraft({ text: "", iso: "" });
-      setActiveDay(null);
+      setCalendarDay(null);
     };
     form?.addEventListener("reset", reset);
     return () => form?.removeEventListener("reset", reset);
@@ -149,7 +151,7 @@ export default function ContactDateField({
         event.target instanceof Node &&
         !field.current?.contains(event.target)
       )
-        setActiveDay(null);
+        setCalendarDay(null);
     }
     document.addEventListener("pointerdown", dismissOutside);
     return () => document.removeEventListener("pointerdown", dismissOutside);
@@ -163,22 +165,18 @@ export default function ContactDateField({
   }, [activeDay]);
 
   function closeCalendar() {
-    setActiveDay(null);
+    setCalendarDay(null);
     trigger.current?.focus();
   }
 
   function showCalendar() {
-    const today = new Date();
-    const selected = value
-      ? fromIso(value)
-      : calendarDate(today.getFullYear(), today.getMonth(), today.getDate());
     focusDay.current = true;
-    setActiveDay(toIso(selected) < minimum ? fromIso(minimum) : selected);
+    setCalendarDay(fromIso(value >= minimum ? value : minimum));
   }
 
   function updateInput(nextText: string) {
     const iso = parseInput(nextText);
-    input.current?.setCustomValidity(validationMessage(nextText, iso, min));
+    input.current?.setCustomValidity(validationMessage(nextText, iso, minimum));
     setDraft({ text: nextText, iso });
     onInput(iso);
   }
@@ -186,7 +184,7 @@ export default function ContactDateField({
   function changeDay(date: Date, focus = false) {
     if (date.getUTCFullYear() > 9999) return;
     focusDay.current = focus;
-    setActiveDay(
+    setCalendarDay(
       date.getUTCFullYear() < 1 || toIso(date) < minimum
         ? fromIso(minimum)
         : date,
@@ -222,7 +220,7 @@ export default function ContactDateField({
           event.relatedTarget &&
           !event.currentTarget.contains(event.relatedTarget)
         )
-          setActiveDay(null);
+          setCalendarDay(null);
       }}
       onKeyDown={(event) => {
         if (!open || event.key !== "Escape") return;

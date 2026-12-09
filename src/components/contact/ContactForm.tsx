@@ -15,6 +15,7 @@ import {
   contactHairMakeupRoom,
   contactInputFields,
   contactMessageField,
+  contactMinBookingDate,
   contactSingleDayDurationOptions,
   contactSingleDayRate,
   contactSubmitPath,
@@ -180,6 +181,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
   const [pending, setPending] = useState(false);
   const [challengeFailed, setChallengeFailed] = useState(false);
   const [dateMode, setDateMode] = useState<DateMode>("offen");
+  const [minimumDate, setMinimumDate] = useState(contactMinBookingDate);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [duration, setDuration] = useState("");
@@ -192,18 +194,33 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
   const [alternativeTimes, setAlternativeTimes] = useState(emptyTimes);
   const [roomInfoOpen, setRoomInfoOpen] = useState(false);
   const exactDates = dateMode === "konkret";
-  const exactMinutes = sameDayMinutes(startDate, endDate, exactTimes);
+  const validStart = startDate >= minimumDate ? startDate : "";
+  const validAlternativeStart =
+    alternativeStart >= minimumDate ? alternativeStart : "";
+  const exactMinutes = sameDayMinutes(validStart, endDate, exactTimes);
   const alternativeMinutes = sameDayMinutes(
-    alternativeStart,
+    validAlternativeStart,
     alternativeEnd,
     alternativeTimes,
   );
-  const exactRate = estimatedRate(startDate, endDate, exactMinutes);
+  const exactRate = estimatedRate(validStart, endDate, exactMinutes);
   const alternativeRate = estimatedRate(
-    alternativeStart,
+    validAlternativeStart,
     alternativeEnd,
     alternativeMinutes,
   );
+
+  useEffect(() => {
+    function refreshMinimumDate() {
+      setMinimumDate(contactMinBookingDate());
+    }
+    const timer = window.setInterval(refreshMinimumDate, 60_000);
+    document.addEventListener("visibilitychange", refreshMinimumDate);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshMinimumDate);
+    };
+  }, []);
 
   useEffect(() => {
     if (!roomInfoOpen) return;
@@ -342,6 +359,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 label={exactDates ? "Beginn" : "Frühestens"}
                 value={startDate}
                 onInput={setStartDate}
+                min={minimumDate}
                 required
                 time={
                   exactDates
@@ -360,7 +378,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 label={exactDates ? "Bis" : "Spätestens"}
                 value={endDate}
                 onInput={setEndDate}
-                min={startDate || undefined}
+                min={validStart || minimumDate}
                 required={!exactDates && dateMode === "flexibel"}
                 time={
                   exactDates
@@ -380,7 +398,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             </div>
 
             {exactDates &&
-              isSingleDay(startDate, endDate) &&
+              isSingleDay(validStart, endDate) &&
               exactMinutes === null && (
                 <ContactDurationField
                   value={singleDayDuration}
@@ -419,6 +437,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     label="Alternativer Beginn"
                     value={alternativeStart}
                     onInput={setAlternativeStart}
+                    min={minimumDate}
                     required
                     time={{
                       label: "Uhrzeit alternativer Beginn (optional)",
@@ -433,7 +452,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     label="Alternativ bis"
                     value={alternativeEnd}
                     onInput={setAlternativeEnd}
-                    min={alternativeStart || undefined}
+                    min={validAlternativeStart || minimumDate}
                     time={{
                       label: "Uhrzeit alternatives Ende (optional)",
                       value: alternativeTimes.end,
@@ -446,7 +465,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     }}
                   />
                 </div>
-                {isSingleDay(alternativeStart, alternativeEnd) &&
+                {isSingleDay(validAlternativeStart, alternativeEnd) &&
                   alternativeMinutes === null && (
                     <ContactDurationField
                       id="contact-alternativ-mietdauer"

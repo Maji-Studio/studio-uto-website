@@ -5,6 +5,7 @@ import {
   contactHairMakeupRoom,
   contactInputFields,
   contactMessageField,
+  contactMinBookingDate,
   contactSingleDayDurationOptions,
   contactSingleDayRate,
   contactTimeMinutes,
@@ -34,10 +35,10 @@ function isEmpty(value: unknown) {
   return value === undefined || value === null || value === "";
 }
 
-function parsePeriod(from: unknown, to: unknown) {
+function parsePeriod(from: unknown, to: unknown, earliestDate: Date) {
   const start = parseDate(from);
   const end = isEmpty(to) ? start : parseDate(to);
-  if (!start || !end || end < start) return null;
+  if (!start || !end || start < earliestDate || end < start) return null;
 
   const startDate = swissDate.format(start);
   const endDate = swissDate.format(end);
@@ -50,20 +51,23 @@ function parsePeriod(from: unknown, to: unknown) {
   };
 }
 
-function exactPeriodLabel({
-  from,
-  to,
-  fromTime,
-  toTime,
-  duration,
-}: {
-  from: unknown;
-  to: unknown;
-  fromTime: unknown;
-  toTime: unknown;
-  duration: unknown;
-}) {
-  const period = parsePeriod(from, to);
+function exactPeriodLabel(
+  {
+    from,
+    to,
+    fromTime,
+    toTime,
+    duration,
+  }: {
+    from: unknown;
+    to: unknown;
+    fromTime: unknown;
+    toTime: unknown;
+    duration: unknown;
+  },
+  earliestDate: Date,
+) {
+  const period = parsePeriod(from, to, earliestDate);
   if (!period) return null;
 
   const startMinutes = contactTimeMinutes(fromTime);
@@ -109,14 +113,19 @@ function summarizeBooking(body: Fields) {
     return ["Terminwunsch: Noch offen"];
   }
 
+  const earliestDate = new Date(`${contactMinBookingDate()}T00:00:00.000Z`);
+
   if (body.terminart === "konkret") {
-    const requested = exactPeriodLabel({
-      from: body.terminVon,
-      to: body.terminBis,
-      fromTime: body.terminVonZeit,
-      toTime: body.terminBisZeit,
-      duration: body.mietdauer,
-    });
+    const requested = exactPeriodLabel(
+      {
+        from: body.terminVon,
+        to: body.terminBis,
+        fromTime: body.terminVonZeit,
+        toTime: body.terminBisZeit,
+        duration: body.mietdauer,
+      },
+      earliestDate,
+    );
     if (!requested) return null;
 
     const lines = [`Terminwunsch: ${requested}`];
@@ -128,13 +137,16 @@ function summarizeBooking(body: Fields) {
         body.alternativBisZeit,
       ].some((value) => !isEmpty(value))
     ) {
-      const alternative = exactPeriodLabel({
-        from: body.alternativVon,
-        to: body.alternativBis,
-        fromTime: body.alternativVonZeit,
-        toTime: body.alternativBisZeit,
-        duration: body.alternativMietdauer,
-      });
+      const alternative = exactPeriodLabel(
+        {
+          from: body.alternativVon,
+          to: body.alternativBis,
+          fromTime: body.alternativVonZeit,
+          toTime: body.alternativBisZeit,
+          duration: body.alternativMietdauer,
+        },
+        earliestDate,
+      );
       if (!alternative) return null;
       lines.push(`Alternativtermin: ${alternative}`);
     }
@@ -142,7 +154,7 @@ function summarizeBooking(body: Fields) {
   }
 
   if (body.terminart !== "flexibel" || isEmpty(body.terminBis)) return null;
-  const period = parsePeriod(body.terminVon, body.terminBis);
+  const period = parsePeriod(body.terminVon, body.terminBis, earliestDate);
   if (!period) return null;
 
   const duration = contactDurationOptions.find(
