@@ -44,14 +44,6 @@ Images are uploaded to the `media` collection and stored in the repo-root `media
 
 Raster images are converted to WebP once at upload: the main file is at most 2560 px wide, with 480/768/1280/1920 px variants, without enlargement. The untouched original is kept as the source copy. SVG uploads stay unchanged. The site uses the stored file URLs directly, with no Next image optimization. A separate 400×300 thumbnail is for the admin UI.
 
-### Google sign-in for the CMS
-
-Existing editors and admins can sign in at `/admin/` using their verified Google Workspace email. Create the CMS user with that email and assign their role first. Password sign-in remains available, including when Google sign-in is disabled.
-
-1. Create a Google OAuth **Web application** client. Register the exact redirect URI for each environment, including the trailing slash. Locally it is `http://localhost:3060/api/users/oauth/google/callback/`. In production use `https://<public-host>/api/users/oauth/google/callback/`, with the host from `NEXT_PUBLIC_SERVER_URL`.
-2. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_GOOGLE_WORKSPACE_DOMAIN` in the matching Studio Uto 1Password item. The domain is the Workspace domain Google reports for staff accounts. All three fields are optional as a group.
-3. Run `pnpm env:local` locally and restart the dev server. In production, first copy any VPS-only Turnstile keys into the production 1Password item. The setup script replaces the server environment from that item and restarts the app. Removing a Google field and repeating the sync disables the button and endpoints.
-
 ### Editing content over MCP
 
 Connect your assistant to the Payload MCP server for the environment you want to edit. Name the server in your request so the assistant knows which copy to use.
