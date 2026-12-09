@@ -11,6 +11,7 @@ const PAGES = [
   { path: "/impressionen/", priority: 0.6 },
   { path: "/studio-3d/", priority: 0.5 },
   { path: "/impressum/", priority: 0.2 },
+  { path: "/agb/", priority: 0.2 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -8,9 +8,8 @@
 	# Exists, but with the trailing slash; saves the extra hop through Next.
 	@legacy_kontakt path /kontakt
 	redir @legacy_kontakt https://__DOMAIN__/kontakt/ permanent
-	# The AGB page only linked this PDF.
-	@legacy_agb path /agb /agb/
-	redir @legacy_agb https://__DOMAIN__/agb-studio-uto.pdf permanent
+	@legacy_agb path /agb
+	redir @legacy_agb https://__DOMAIN__/agb/ permanent
 	@legacy_search path /search /search/
 	redir @legacy_search https://__DOMAIN__/ permanent
 	# Equipment: /equipment/alles (?590a932c_page=N) and 13 category pages. The

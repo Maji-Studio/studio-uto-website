@@ -125,8 +125,8 @@ function legalSections({ address }: SiteSettings): StudioSection[] {
           links: [
             {
               label: "AGB",
-              detail: "AGB herunterladen (PDF)",
-              href: "/agb-studio-uto.pdf",
+              detail: "AGB lesen",
+              href: "/agb/",
             },
           ],
         },
