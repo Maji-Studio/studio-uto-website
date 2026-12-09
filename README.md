@@ -4,6 +4,8 @@ Studio Uto marketing website: Next.js 16 (App Router), React and TypeScript, wit
 
 Requires Node 24.22.1 or newer, pnpm and Mailpit (`brew install mailpit`).
 
+To edit website content with an AI assistant, follow the [Payload MCP quick start](#editing-content-over-mcp).
+
 ## Commands
 
 ```bash
@@ -52,9 +54,20 @@ Existing editors and admins can sign in at `/admin/` using their verified Google
 
 ### Editing content over MCP
 
-Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read and edit `media`, `impressionen` and the `site-settings` and `information` globals. Users are not exposed. Access follows the signed-in CMS user, so a request without credentials gets no tools. The setup is in `src/payload/mcp.ts`.
+Connect your assistant to the Payload MCP server for the environment you want to edit. Name the server in your request so the assistant knows which copy to use.
 
-**Locally,** the stdio server works on `data/payload.db` without a dev server. Add it under `mcpServers` in your `.mcp.json` (ignored by git):
+| Target | Server | Access |
+| --- | --- | --- |
+| Local development database | `studio-uto-cms` | Local setup below, no API key required |
+| Live website | `studio-uto-cms-live` | Your own CMS API key |
+
+Local edits stay on your machine. Live edits can affect visitors immediately.
+
+Payload exposes `media`, `impressionen` and the `site-settings` and `information` globals. User accounts are excluded. See [MCP configuration](src/payload/mcp.ts).
+
+#### Connect locally
+
+Complete the first-run steps under [Commands](#commands). The stdio server then works on `data/payload.db` without a running dev server. For Claude Code, merge this configuration into the Git-ignored `.mcp.json` at the project root. For other MCP clients, use the same stdio command and environment variables in the client’s settings, with the project root as the working directory.
 
 ```json
 {
@@ -73,7 +86,23 @@ Payload's MCP plugin serves `/api/mcp/` (keep the trailing slash). It can read a
 
 It skips access checks, which Payload allows only in development and only over stdio: the HTTP endpoint refuses `?overrideAccess`. `PAYLOAD_DB_PUSH=false` leaves schema pushes to the dev server; the push spinner would otherwise corrupt the MCP stream.
 
-**Live,** open your user in `/admin`, choose "Neuen API-Schlüssel generieren", confirm and copy the key. Then add the server: `claude mcp add --transport http studio-uto-cms-live https://studiouto.maji.studio/api/mcp/ --header "Authorization: users API-Key <key>"`. The key acts with that user's rights.
+#### Connect to the live website
+
+1. Use your own CMS account’s API key. If you need a new key, open your user in [Payload admin](https://studiouto.maji.studio/admin) and choose “Neuen API-Schlüssel generieren”.
+2. Add an HTTP MCP server named `studio-uto-cms-live` in your assistant’s settings. Use `https://studiouto.maji.studio/api/mcp/` including the trailing slash.
+3. Set the `Authorization` header to `users API-Key <key>`. Supply `<key>` through your client’s secret or environment settings. The key inherits your account’s permissions.
+
+You can tell local agents where to find your key in the Git-ignored `MCP.local.md` at the project root. Keep the key itself out of that file, the repository, chat and logs.
+
+#### Check the connection and make an edit
+
+Reconnect the server in your assistant. Start with a read-only request, substituting the live server name if needed.
+
+> Use `studio-uto-cms` to read `site-settings`. Show me the current contact email and the server you used. Make no changes.
+
+If you see no tools on the live server, check the endpoint’s trailing slash and whether the client supplied the authorization header. If the read succeeds, try a local edit.
+
+> On `studio-uto-cms` only, change the contact email to `test@example.com`. Leave other fields unchanged, then read the email back to verify it.
 
 ## Email
 

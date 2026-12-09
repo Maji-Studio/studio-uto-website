@@ -1,3 +1,7 @@
+## CMS content
+
+For CMS edits, see [Editing content over MCP](README.md#editing-content-over-mcp). For live access, use the current contributor’s own credentials. Check `MCP.local.md` if present for their local setup.
+
 ## Agent skills
 
 ### Issue tracker
