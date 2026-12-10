@@ -371,8 +371,8 @@ html.vt-swapping a.chip:not([href="#"])::after {
 
 /* The opening (opening.ts, driven from Logo.script.ts): on the first page of a
    visit the wordmark's letters slide in on an empty paper screen, collapse,
-   and grow back in their own place while the page opens from the middle of the screen. The
-   head script in the frontend layout sets html.opening before first paint
+   and grow back in their own place while the page opens from the middle of
+   the screen. The head script in the frontend layout sets html.opening before first paint
    (never under reduced motion, never after the first page), so everything
    here is keyed on it.
 
@@ -382,11 +382,12 @@ html.vt-swapping a.chip:not([href="#"])::after {
    they meet in the middle and cover everything, and that is the line the
    page opens from. They sit above the page and the header (.facts-nav is 30)
    but below the skip link (50), and the wordmark stands between them and the
-   skip link. The wordmark stays hidden until the runtime
-   has masked and placed it (data-opening), and takes no clicks while it
-   moves (the O opens the clock). */
-html.opening-live {
-  overflow: hidden;
+   skip link. The wordmark stays hidden until the runtime has masked and
+   placed it (data-opening). While the opening runs nothing takes clicks (the
+   O and the date chip open the clock, which measures the O). The scroll is
+   not locked; the first scroll ends the opening. */
+html.opening-live body {
+  pointer-events: none;
 }
 
 html.opening::before,
@@ -411,7 +412,6 @@ html.opening::after {
 html.opening .logo {
   position: relative;
   z-index: 45;
-  pointer-events: none;
 }
 
 html.opening .logo:not([data-opening]) {
@@ -419,28 +419,15 @@ html.opening .logo:not([data-opening]) {
 }
 
 /* Fail-safe. If the runtime never takes over (script error, font stuck), lift
-   everything by itself after 3 s. The runtime adds .opening-live as soon as
+   everything by itself after 2 s. The runtime adds .opening-live as soon as
    it starts, which calls this off. */
-html.opening:not(.opening-live) {
-  /* The scroll lock while waiting for the runtime ends by itself, and then
-     leaves overflow alone (the phone menu sets its own lock). */
-  animation: opening-lock 3s step-end;
-}
-
 html.opening:not(.opening-live)::before,
 html.opening:not(.opening-live)::after {
-  animation: opening-lift 0s linear 3s forwards;
+  animation: opening-lift 0s linear 2s forwards;
 }
 
 html.opening:not(.opening-live) .logo:not([data-opening]) {
-  animation: opening-show 0s linear 3s forwards;
-}
-
-@keyframes opening-lock {
-  from,
-  to {
-    overflow: hidden;
-  }
+  animation: opening-show 0s linear 2s forwards;
 }
 
 @keyframes opening-lift {

@@ -90,7 +90,7 @@ const openingGate = `
           var off = function () {
             root.classList.remove("opening", "opening-live");
           };
-          addEventListener("keydown", off, { once: true });
+          addEventListener("keydown", off, { once: true, capture: true });
           addEventListener("pagehide", off, { once: true });
         } catch (e) {}
       })();

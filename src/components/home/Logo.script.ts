@@ -7,10 +7,11 @@ import {
   startShare,
 } from "./opening";
 
-// How long after navigation start the opening may still begin. The CSS
-// fail-safe in global.css lifts the covers at 3 s on its own; this guard drops
+// How long after navigation start the opening may still begin: on a slow
+// load the visitor gets the page, not a late intro on top of the wait. The CSS
+// fail-safe in global.css lifts the covers at 2 s on its own; this guard drops
 // the class a little earlier so the two never fight.
-const OPENING_GUARD_MS = 2500;
+const OPENING_GUARD_MS = 1500;
 
 export function initLogo(): () => void {
   const ac = new AbortController();
@@ -198,8 +199,7 @@ export function initLogo(): () => void {
       root.style.removeProperty("--opening-top");
       root.style.removeProperty("--opening-bottom");
       release();
-      // Lifting the scroll lock can change the page's width (classic
-      // scrollbars), so measure again before the next paint.
+      // Stamp the neutral fit again before the next paint.
       if (ran) fit();
     };
 
@@ -252,6 +252,15 @@ export function initLogo(): () => void {
       // the page is uncovered shortly after the opening should have ended.
       deadline = window.setTimeout(finishOpening, OPENING_MS + 600);
       root.classList.add("opening-live"); // calls off the CSS fail-safe
+      // Nothing locks the scroll (a lock would move the page sideways where
+      // scrollbars take up room): the first scroll ends the opening instead.
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (opening) finishOpening();
+        },
+        { once: true, passive: true, signal },
+      );
       try {
         apply(openingFrame(0, metrics));
       } catch {
