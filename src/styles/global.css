@@ -369,6 +369,92 @@ html.vt-swapping a.chip:not([href="#"])::after {
   clip-path: inset(100% 0 0 0);
 }
 
+/* The opening (opening.ts, driven from Logo.script.ts): on the first page of a
+   visit the wordmark's letters slide in on an empty paper screen, collapse,
+   and grow back in their own place while the page opens from the middle of the screen. The
+   head script in the frontend layout sets html.opening before first paint
+   (never under reduced motion, never after the first page), so everything
+   here is keyed on it.
+
+   Two fixed paper covers hang from the top and rise from the foot of the
+   screen. The runtime writes their edges as --opening-top (height of the top
+   cover) and --opening-bottom (where the bottom cover begins); until it does,
+   they meet in the middle and cover everything, and that is the line the
+   page opens from. They sit above the page and the header (.facts-nav is 30)
+   but below the skip link (50), and the wordmark stands between them and the
+   skip link. The wordmark stays hidden until the runtime
+   has masked and placed it (data-opening), and takes no clicks while it
+   moves (the O opens the clock). */
+html.opening-live {
+  overflow: hidden;
+}
+
+html.opening::before,
+html.opening::after {
+  content: "";
+  position: fixed;
+  inset-inline: 0;
+  z-index: 40;
+  background: var(--color-paper);
+}
+
+html.opening::before {
+  top: 0;
+  height: var(--opening-top, 50%);
+}
+
+html.opening::after {
+  top: var(--opening-bottom, 50%);
+  bottom: 0;
+}
+
+html.opening .logo {
+  position: relative;
+  z-index: 45;
+  pointer-events: none;
+}
+
+html.opening .logo:not([data-opening]) {
+  visibility: hidden;
+}
+
+/* Fail-safe. If the runtime never takes over (script error, font stuck), lift
+   everything by itself after 3 s. The runtime adds .opening-live as soon as
+   it starts, which calls this off. */
+html.opening:not(.opening-live) {
+  /* The scroll lock while waiting for the runtime ends by itself, and then
+     leaves overflow alone (the phone menu sets its own lock). */
+  animation: opening-lock 3s step-end;
+}
+
+html.opening:not(.opening-live)::before,
+html.opening:not(.opening-live)::after {
+  animation: opening-lift 0s linear 3s forwards;
+}
+
+html.opening:not(.opening-live) .logo:not([data-opening]) {
+  animation: opening-show 0s linear 3s forwards;
+}
+
+@keyframes opening-lock {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+@keyframes opening-lift {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes opening-show {
+  to {
+    visibility: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
