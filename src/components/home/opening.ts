@@ -78,6 +78,11 @@ export type OpeningMetrics = {
   /** The width the glyphs share at the full fit. */
   target: number;
   viewportHeight: number;
+  /**
+   * How far the screen shows the page below the viewport (iOS Safari, behind
+   * its floating toolbar). The bottom cover leaves through it.
+   */
+  foot?: number;
   /** The wordmark's top in the viewport when it stands in its place. */
   home: number;
   /** Cap height of the glyphs in px. */
@@ -124,7 +129,7 @@ export function openingFrame(ms: number, m: OpeningMetrics): OpeningFrame {
     tx: (m.target * (1 - share)) / 2,
     ty: placed ? 0 : m.viewportHeight / 2 - (m.home + m.ink / 2),
     coverTop: lerp(mid, 0, open),
-    coverBottom: lerp(mid, m.viewportHeight, open),
+    coverBottom: lerp(mid, m.viewportHeight + (m.foot ?? 0), open),
     done: t >= OPENING_MS,
   };
 }

@@ -38,6 +38,16 @@ describe("openingFrame", () => {
     expect(f.tx).toBeCloseTo(350);
   });
 
+  it("lets the bottom cover leave through the strip below the viewport", () => {
+    const phone = { ...desktop, viewportHeight: 714, foot: 160 };
+    const start = openingFrame(0, phone);
+    expect(start.coverTop).toBe(357);
+    expect(start.coverBottom).toBe(357);
+    const end = openingFrame(OPENING_MS, phone);
+    expect(end.coverTop).toBe(0);
+    expect(end.coverBottom).toBe(874);
+  });
+
   it("brings the letters in one after the other", () => {
     const f = openingFrame(100, desktop);
     expect(f.mask[0]).toBeGreaterThan(f.mask[1]);

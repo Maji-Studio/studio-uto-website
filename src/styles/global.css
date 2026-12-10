@@ -413,6 +413,20 @@ html.opening::after {
   bottom: 0;
 }
 
+/* iOS Safari draws the page on below the viewport, behind its floating
+   toolbar, and cuts fixed boxes off at the viewport's foot, which leaves that
+   strip open. On touch screens the bottom cover is therefore laid on the page
+   itself and runs a full screen further down. The opening only plays at the
+   top of the page and the first scroll ends it, so it stays where the fixed
+   cover would be. */
+@media (hover: none) and (pointer: coarse) {
+  html.opening::after {
+    position: absolute;
+    bottom: -100vh;
+    bottom: -100lvh;
+  }
+}
+
 html.opening .logo {
   position: relative;
   z-index: 45;
@@ -434,9 +448,12 @@ html.opening:not(.opening-live) .logo:not([data-opening]) {
   animation: opening-show 0s linear 2s forwards;
 }
 
+/* bottom: 0 takes the touch cover's extra length back, so a hidden cover
+   leaves no empty room to scroll into. */
 @keyframes opening-lift {
   to {
     visibility: hidden;
+    bottom: 0;
   }
 }
 
