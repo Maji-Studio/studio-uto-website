@@ -191,15 +191,16 @@
 }
 
 .cform__date-columns--timed {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(8.5 * var(--type-lead) + 2rem)), 1fr)
+  );
 }
 
-.cform__date-time {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 30%);
-  gap: calc(2 * var(--space-chip)) calc(3 * var(--space-chip));
-  align-items: start;
-  min-inline-size: 0;
+@media (max-width: 600px) {
+  .cform__date-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .cform__details {
@@ -305,17 +306,6 @@
   font-size: var(--type-chip);
 }
 
-.cform__field--floating.cform__time > input + span {
-  inset-block-start: var(--cform-raised-label-inset);
-  color: var(--color-ink);
-  font-size: var(--type-chip);
-}
-
-.cform__field--floating.cform__time > input {
-  min-block-size: calc(1.52 * var(--type-lead) + 1px);
-  font-size: clamp(1rem, 1.75vw, 1.25rem);
-}
-
 .cform__time-error {
   display: block;
   margin-block-start: var(--space-chip);
@@ -363,12 +353,6 @@
 
   .cform__billing [data-field] {
     grid-column: auto;
-  }
-}
-
-@container (max-width: 350px) {
-  .cform__date-time {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

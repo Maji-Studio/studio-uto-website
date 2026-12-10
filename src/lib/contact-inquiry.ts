@@ -72,24 +72,19 @@ function exactPeriodLabel(
 
   const startMinutes = contactTimeMinutes(fromTime);
   const endMinutes = contactTimeMinutes(toTime);
-  if (
-    (!isEmpty(fromTime) && startMinutes === null) ||
-    (!isEmpty(toTime) && endMinutes === null)
-  ) {
+  if (startMinutes === null || (!isEmpty(toTime) && endMinutes === null)) {
     return null;
   }
 
-  const startTime = startMinutes === null ? "" : String(fromTime);
+  const startTime = String(fromTime);
   const endTime = endMinutes === null ? "" : String(toTime);
   if (period.days !== 1) {
-    const start = startTime
-      ? `${period.startDate}, ${startTime}`
-      : period.startDate;
+    const start = `${period.startDate}, ${startTime}`;
     const end = endTime ? `${period.endDate}, ${endTime}` : period.endDate;
     return `${start} bis ${end} · ${contactWholeDayRate(period.days)}`;
   }
 
-  if (startMinutes !== null && endMinutes !== null) {
+  if (endMinutes !== null) {
     const minutes = endMinutes - startMinutes;
     if (minutes <= 0) return null;
     return `${period.startDate}, ${startTime} bis ${endTime} · ${contactSingleDayRate(minutes)}`;
@@ -100,12 +95,7 @@ function exactPeriodLabel(
   );
   if (!choice) return null;
 
-  const time = startTime
-    ? ` ab ${startTime}`
-    : endTime
-      ? ` bis ${endTime}`
-      : "";
-  return `${period.startDate}${time} · ${choice.label}`;
+  return `${period.startDate} ab ${startTime} · ${choice.label}`;
 }
 
 function summarizeBooking(body: Fields) {
@@ -130,12 +120,10 @@ function summarizeBooking(body: Fields) {
 
     const lines = [`Terminwunsch: ${requested}`];
     if (
-      [
-        body.alternativVon,
-        body.alternativBis,
-        body.alternativVonZeit,
-        body.alternativBisZeit,
-      ].some((value) => !isEmpty(value))
+      body.alternativVon !== undefined ||
+      [body.alternativBis, body.alternativVonZeit, body.alternativBisZeit].some(
+        (value) => !isEmpty(value),
+      )
     ) {
       const alternative = exactPeriodLabel(
         {

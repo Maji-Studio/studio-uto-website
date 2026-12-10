@@ -78,7 +78,7 @@
 /* The title: a black chip, one step above the fact lines. */
 .studio-sheet .facts-head__title {
   justify-self: start;
-  padding: 0.05em 0.5em 0.07em 0.2em;
+  padding: 0.05em 0.75em 0.07em 0.2em;
   background: var(--color-chip);
   color: var(--color-chip-label);
   font-size: var(--type-lead);

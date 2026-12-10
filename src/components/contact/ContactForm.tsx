@@ -1,13 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type SubmitEvent,
-} from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import {
   contactBillingFields,
   contactDateOptions,
@@ -81,61 +75,6 @@ function estimatedRate(start: string, end: string, minutes: number | null) {
     return contactWholeDayRate(days);
   }
   return minutes !== null && minutes > 0 ? contactSingleDayRate(minutes) : "";
-}
-
-function ContactDateTimeField({
-  time,
-  ...date
-}: ComponentProps<typeof ContactDateField> & {
-  time?: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    error?: string;
-  };
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  const error = time?.error;
-  const timeId = `${date.id}-zeit`;
-  const errorId = `${timeId}-hinweis`;
-
-  useEffect(() => {
-    input.current?.setCustomValidity(error ?? "");
-  }, [error]);
-
-  return (
-    <div className={time ? "cform__date-time" : undefined}>
-      <ContactDateField {...date} />
-      {time && (
-        <div>
-          <label
-            className="cform__field cform__field--floating cform__time"
-            htmlFor={timeId}
-          >
-            <input
-              ref={input}
-              id={timeId}
-              name={`${date.name}Zeit`}
-              type="time"
-              value={time.value}
-              aria-label={time.label}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
-              onInput={(event) => time.onChange(event.currentTarget.value)}
-            />
-            <span>
-              Uhrzeit <small>(optional)</small>
-            </span>
-          </label>
-          {error && (
-            <small className="cform__time-error" id={errorId}>
-              {error}
-            </small>
-          )}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function DurationEstimate({ rate }: { rate: string }) {
@@ -353,7 +292,8 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             <div
               className={`cform__columns cform__date-columns${exactDates ? " cform__date-columns--timed" : ""}`}
             >
-              <ContactDateTimeField
+              <ContactDateField
+                key={`start-${dateMode}`}
                 id="contact-termin-von"
                 name="terminVon"
                 label={exactDates ? "Beginn" : "Frühestens"}
@@ -364,15 +304,16 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 time={
                   exactDates
                     ? {
-                        label: "Uhrzeit Beginn (optional)",
                         value: exactTimes.start,
                         onChange: (start) =>
                           setExactTimes((times) => ({ ...times, start })),
+                        required: true,
                       }
                     : undefined
                 }
               />
-              <ContactDateTimeField
+              <ContactDateField
+                key={`end-${dateMode}`}
                 id="contact-termin-bis"
                 name="terminBis"
                 label={exactDates ? "Bis" : "Spätestens"}
@@ -383,7 +324,6 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                 time={
                   exactDates
                     ? {
-                        label: "Uhrzeit Ende (optional)",
                         value: exactTimes.end,
                         onChange: (end) =>
                           setExactTimes((times) => ({ ...times, end })),
@@ -431,7 +371,7 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
             {exactDates && showAlternative && (
               <>
                 <div className="cform__columns cform__date-columns cform__date-columns--timed">
-                  <ContactDateTimeField
+                  <ContactDateField
                     id="contact-alternativ-von"
                     name="alternativVon"
                     label="Alternativer Beginn"
@@ -440,13 +380,13 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     min={minimumDate}
                     required
                     time={{
-                      label: "Uhrzeit alternativer Beginn (optional)",
                       value: alternativeTimes.start,
                       onChange: (start) =>
                         setAlternativeTimes((times) => ({ ...times, start })),
+                      required: true,
                     }}
                   />
-                  <ContactDateTimeField
+                  <ContactDateField
                     id="contact-alternativ-bis"
                     name="alternativBis"
                     label="Alternativ bis"
@@ -454,7 +394,6 @@ export default function ContactForm({ siteKey }: { siteKey: string }) {
                     onInput={setAlternativeEnd}
                     min={validAlternativeStart || minimumDate}
                     time={{
-                      label: "Uhrzeit alternatives Ende (optional)",
                       value: alternativeTimes.end,
                       onChange: (end) =>
                         setAlternativeTimes((times) => ({ ...times, end })),

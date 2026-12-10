@@ -419,13 +419,12 @@ html:is([data-film-phase="film"], [data-film-phase="leaving"])
   > :not(.studio-sheet__hero) {
   display: none;
 }
-/* The film is one screen with the stage fixed behind it, and it does not
-   scroll: the footer steps aside and the page is locked while the film is
-   the page. On the way in and out the footer fades with the rest. */
-html[data-film-phase] .site-footer {
+/* The film fills one fixed screen. The site navigation fades with the
+   homepage on the way in and comes back when the hero returns. */
+html[data-film-phase] .home > :is(.site-header, .site-footer) {
   transition: opacity 450ms ease;
 }
-html[data-film-rest="out"] .site-footer {
+html[data-film-rest="out"] .home > :is(.site-header, .site-footer) {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -433,9 +432,15 @@ html[data-film-rest="out"] .site-footer {
     opacity 450ms ease,
     visibility 0s 450ms;
 }
-html:is([data-film-phase="film"], [data-film-phase="leaving"]) .site-footer,
-.page:has(> .film:not(.film--entry)) .site-footer {
+html[data-film-rest="out"] .home > .site-menu,
+html:is([data-film-phase="film"], [data-film-phase="leaving"])
+  .home
+  > :is(.site-header, .site-menu, .site-footer),
+.page:has(> .film:not(.film--entry))
+  > :is(.site-header, .site-menu, .site-footer) {
   display: none;
+  /* The native menu can still be animating its display after closing. */
+  visibility: hidden;
 }
 html:is(
   [data-film-phase="moving"],

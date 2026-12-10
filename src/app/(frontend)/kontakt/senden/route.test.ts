@@ -191,9 +191,11 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-02-15",
         terminBis: "2027-02-15",
+        terminVonZeit: "09:00",
         mietdauer: "halber-tag",
         alternativVon: "2027-02-18",
         alternativBis: "2027-02-19",
+        alternativVonZeit: "08:00",
         firma: "Testproduktion AG",
         telefon: "+41 79 000 00 00",
       }),
@@ -201,28 +203,29 @@ describe("contact submission", () => {
 
     expect(response.status).toBe(200);
     const { text } = sendEmail.mock.calls[0][0];
-    expect(text).toContain("Terminwunsch: 15.02.2027 · Halber Tag");
+    expect(text).toContain("Terminwunsch: 15.02.2027 ab 09:00 · Halber Tag");
     expect(text).toContain(
-      "Alternativtermin: 18.02.2027 bis 19.02.2027 · 2 ganze Miettage",
+      "Alternativtermin: 18.02.2027, 08:00 bis 19.02.2027 · 2 ganze Miettage",
     );
     expect(text).toContain("Testproduktion AG");
     expect(text).toContain("+41 79 000 00 00");
   });
 
-  it("accepts a full day without an end date", async () => {
+  it("accepts a full day without an end date or time", async () => {
     const { POST } = await import("./route");
 
     const response = await POST(
       contactRequest({
         terminart: "konkret",
         terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
         mietdauer: "ein-tag",
       }),
     );
 
     expect(response.status).toBe(200);
     expect(sendEmail.mock.calls[0][0].text).toContain(
-      "Terminwunsch: 15.02.2027 · Ganzer Tag",
+      "Terminwunsch: 15.02.2027 ab 09:00 · Ganzer Tag",
     );
   });
 
@@ -239,6 +242,7 @@ describe("contact submission", () => {
         contactRequest({
           terminart: "konkret",
           terminVon: "2027-03-29",
+          terminVonZeit: "09:00",
           mietdauer: "ein-tag",
         }),
       );
@@ -276,30 +280,25 @@ describe("contact submission", () => {
     );
   });
 
-  it.each([
-    { from: "09:00", to: "", expected: "ab 09:00" },
-    { from: undefined, to: "18:00", expected: "bis 18:00" },
-  ])(
-    "keeps a partial time and uses the selected rate ($expected)",
-    async ({ from, to, expected }) => {
-      const { POST } = await import("./route");
+  it("uses the selected rate when the end time is blank", async () => {
+    const { POST } = await import("./route");
 
-      const response = await POST(
-        contactRequest({
-          terminart: "konkret",
-          terminVon: "2027-02-15",
-          terminVonZeit: from,
-          terminBisZeit: to,
-          mietdauer: "ein-tag",
-        }),
-      );
+    const response = await POST(
+      contactRequest({
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-15",
+        terminVonZeit: "09:00",
+        terminBisZeit: "",
+        mietdauer: "halber-tag",
+      }),
+    );
 
-      expect(response.status).toBe(200);
-      expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
-        `Terminwunsch: 15.02.2027 ${expected} · Ganzer Tag`,
-      );
-    },
-  );
+    expect(response.status).toBe(200);
+    expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
+      "Terminwunsch: 15.02.2027 ab 09:00 · Halber Tag",
+    );
+  });
 
   it("keeps the times of a multiday request and classifies a timed single-day alternative", async () => {
     const { POST } = await import("./route");
@@ -335,15 +334,17 @@ describe("contact submission", () => {
           terminart: "konkret",
           terminVon: "2027-02-15",
           terminBis: "2027-02-16",
+          terminVonZeit: "08:00",
           alternativVon: "2027-02-18",
           alternativBis,
+          alternativVonZeit: "09:00",
           alternativMietdauer: "halber-tag",
         }),
       );
 
       expect(response.status).toBe(200);
       expect(sendEmail.mock.calls[0][0].text).toContain(
-        "Terminwunsch: 15.02.2027 bis 16.02.2027 · 2 ganze Miettage\nAlternativtermin: 18.02.2027 · Halber Tag",
+        "Terminwunsch: 15.02.2027, 08:00 bis 16.02.2027 · 2 ganze Miettage\nAlternativtermin: 18.02.2027 ab 09:00 · Halber Tag",
       );
     },
   );
@@ -356,12 +357,13 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-07-31",
         terminBis: "2027-08-02",
+        terminVonZeit: "08:00",
       }),
     );
 
     expect(response.status).toBe(200);
     expect(sendEmail.mock.calls[0][0].text.split("\n")[0]).toBe(
-      "Terminwunsch: 31.07.2027 bis 02.08.2027 · 3 ganze Miettage",
+      "Terminwunsch: 31.07.2027, 08:00 bis 02.08.2027 · 3 ganze Miettage",
     );
   });
 
@@ -397,17 +399,27 @@ describe("contact submission", () => {
     },
     {
       reason: "a concrete request without a date",
-      fields: { terminart: "konkret" },
+      fields: {
+        terminart: "konkret",
+        terminVonZeit: "09:00",
+        mietdauer: "halber-tag",
+      },
     },
     {
       reason: "an invalid calendar date",
-      fields: { terminart: "konkret", terminVon: "2027-02-29" },
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-29",
+        terminVonZeit: "09:00",
+        mietdauer: "halber-tag",
+      },
     },
     {
       reason: "a concrete date in the past",
       fields: {
         terminart: "konkret",
         terminVon: "2027-02-13",
+        terminVonZeit: "09:00",
         mietdauer: "halber-tag",
       },
     },
@@ -425,8 +437,10 @@ describe("contact submission", () => {
       fields: {
         terminart: "konkret",
         terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
         mietdauer: "ein-tag",
         alternativVon: "2027-02-13",
+        alternativVonZeit: "09:00",
         alternativMietdauer: "halber-tag",
       },
     },
@@ -435,11 +449,26 @@ describe("contact submission", () => {
       fields: { ...flexibleDates, terminVon: "2027-02-14" },
     },
     {
-      reason: "a missing duration for a concrete single-day request",
-      fields: { terminart: "konkret", terminVon: "2027-02-15" },
+      reason:
+        "a concrete single-day request with an end time but no start time",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBisZeit: "17:00",
+        mietdauer: "ein-tag",
+      },
     },
     {
-      reason: "a partial single-day time without a manual duration",
+      reason: "a concrete multiday request with a blank start time",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminBis: "2027-02-16",
+        terminVonZeit: "",
+      },
+    },
+    {
+      reason: "a single-day start time without an end time or manual duration",
       fields: {
         terminart: "konkret",
         terminVon: "2027-02-15",
@@ -451,8 +480,31 @@ describe("contact submission", () => {
       fields: {
         terminart: "konkret",
         terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
         mietdauer: "ein-tag",
         alternativVonZeit: "09:00",
+      },
+    },
+    {
+      reason: "an enabled alternative without any values",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
+        mietdauer: "ein-tag",
+        alternativVon: "",
+        alternativVonZeit: "",
+      },
+    },
+    {
+      reason: "a dated alternative without a start time",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
+        mietdauer: "ein-tag",
+        alternativVon: "2027-02-18",
+        alternativMietdauer: "halber-tag",
       },
     },
     {
@@ -461,6 +513,7 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-02-15",
         terminBis: "2027-02-15",
+        terminVonZeit: "09:00",
         mietdauer: "zwei-tage",
       },
     },
@@ -470,7 +523,9 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-02-15",
         terminBis: "2027-02-16",
+        terminVonZeit: "09:00",
         alternativVon: "2027-02-18",
+        alternativVonZeit: "09:00",
       },
     },
     {
@@ -479,9 +534,21 @@ describe("contact submission", () => {
         terminart: "konkret",
         terminVon: "2027-02-15",
         terminBis: "2027-02-16",
+        terminVonZeit: "09:00",
         alternativVon: "2027-02-18",
         alternativBis: "2027-02-18",
+        alternativVonZeit: "09:00",
         alternativMietdauer: "mehrere-tage",
+      },
+    },
+    {
+      reason: "an invalid concrete end time",
+      fields: {
+        terminart: "konkret",
+        terminVon: "2027-02-15",
+        terminVonZeit: "09:00",
+        terminBisZeit: "25:00",
+        mietdauer: "halber-tag",
       },
     },
     {

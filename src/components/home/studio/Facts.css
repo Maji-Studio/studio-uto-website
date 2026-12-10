@@ -100,7 +100,7 @@
   display: inline-block;
   min-width: 2.4em;
   margin: 0.04em 0;
-  padding: 0.05em 0.5em 0.07em 0.2em;
+  padding: 0.05em 0.75em 0.07em 0.2em;
   background: var(--color-chip);
   color: var(--color-chip-label);
   line-height: 1;
