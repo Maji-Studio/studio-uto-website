@@ -1,5 +1,6 @@
 import LightboxThumb from "@/components/impressionen/LightboxThumb";
 import Facts from "@/components/home/studio/Facts";
+import ChipLink from "@/components/site/ChipLink";
 import StudioFilm from "@/components/studio-3d/StudioFilm";
 import type {
   ContentImage,
@@ -96,14 +97,7 @@ export default function StudioSheet({
       <Facts sections={shortSections(sections)} />
 
       <p className="studio-sheet__more">
-        <a
-          className="chip"
-          href="/information/"
-          aria-label="Mehr Informationen"
-          data-label="Mehr Informationen →"
-        >
-          Mehr Informationen →
-        </a>
+        <ChipLink href="/information/" label="Mehr Informationen" />
       </p>
 
       {rest.length > 0 && (

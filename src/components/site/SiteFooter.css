@@ -37,3 +37,9 @@
     gap: 4px;
   }
 }
+
+/* Homepage, while the still shows: it follows the photo block flush, with no
+   sliver of paper between two full-bleed pictures. */
+.studio-sheet + .site-footer .intro:not(.intro--gl) {
+  margin-top: 0;
+}

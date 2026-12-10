@@ -194,8 +194,7 @@ export const sections: SeedSection[] = [
   },
   {
     anchor: "buchung",
-    title: "Jetzt anfragen",
-    navLabel: "Buchung",
+    title: "Buchung",
     blocks: [
       {
         links: [
@@ -206,14 +205,8 @@ export const sections: SeedSection[] = [
           },
           {
             label: "Email",
-            detail: "info@atelier-uto.ch",
-            href: "mailto:info@atelier-uto.ch",
-          },
-          {
-            label: "Instagram",
-            detail: "@studio.uto",
-            href: "https://www.instagram.com/studio.uto/",
-            external: true,
+            detail: "contact@studio-uto.ch",
+            href: "mailto:contact@studio-uto.ch",
           },
         ],
       },

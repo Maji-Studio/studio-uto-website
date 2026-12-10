@@ -27,10 +27,16 @@
 }
 
 .intro__fallback {
-  object-fit: contain;
-  padding: 18%;
-  filter: grayscale(1) contrast(1.1);
-  mix-blend-mode: multiply;
+  object-fit: cover;
+}
+
+/* Until WebGL is up (or without it) the still fills the whole stage: the
+   chrome wordmark among the rocks, a render from the showreel. */
+.intro:not(.intro--gl) .intro__object {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
 }
 
 /* Nothing in the chrome area fades: things appear, or transform. The canvas
@@ -50,7 +56,7 @@
 /* Without WebGL: where the still's metal sits, for the cursor preview. */
 .intro__hit {
   position: absolute;
-  inset: 24% 17% 26%;
+  inset: 20% 12% 32% 16%;
   pointer-events: none;
 }
 
@@ -105,44 +111,10 @@
   min-width: 0;
 }
 
-/* Hovered label (and its peek) sits above its neighbours. */
+/* Hovered label sits above its neighbours. */
 .intro__fact:hover,
 .intro__fact:focus-within {
   z-index: 1;
-}
-
-/* Hover peek: a small studio photo hung off the label's corner, opening
-   away from the nearest stage edge. Pointer devices only. */
-.intro__fact a {
-  position: relative;
-}
-
-.intro__peek {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  width: clamp(180px, 18vw, 280px);
-  height: auto;
-  max-width: none;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.intro__fact--left .intro__peek {
-  left: auto;
-  right: 0;
-}
-
-.intro__fact--up .intro__peek {
-  top: auto;
-  bottom: calc(100% + 4px);
-}
-
-@media (hover: hover) {
-  .intro__fact a:hover .intro__peek,
-  .intro__fact a:focus-visible .intro__peek {
-    visibility: visible;
-  }
 }
 
 @media (max-width: 720px) {

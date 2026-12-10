@@ -1,3 +1,4 @@
+import ChipLink from "@/components/site/ChipLink";
 import StaticImg from "@/components/site/StaticImg";
 import { staticImages, type StaticImage } from "@/lib/static-images";
 
@@ -62,13 +63,11 @@ export default function Outro() {
             <canvas className="outro-canvas"></canvas>
           </div>
           <div className="outro-page" data-outro-page>
-            <a
-              className="chip outro-link"
+            <ChipLink
+              className="outro-link"
               href="/impressionen/"
-              data-label="Impressionen"
-            >
-              Impressionen
-            </a>
+              label="Impressionen"
+            />
             <ul className="outro-grid" role="list">
               {gridPhotos.map(([src, who], i) => (
                 <li key={i}>

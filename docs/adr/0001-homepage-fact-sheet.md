@@ -24,7 +24,7 @@ No photo is used twice on the page.
 ## Consequences
 
 - **WebGL:** the homepage runs a WebGL raymarch shader, which pauses offscreen, caps DPR at 2 and falls back to `assets/studio/chrome-o.png`. It also runs two scroll-driven scripts (the slot opening and the reel).
-- **Generated fallback:** `chrome-o.png` was generated (Codex image tool). The prototype prompts live in the gitignored `output/imagegen/2026-09-29-brutalist-info/`.
+- **Generated fallback:** `chrome-o.png` was generated (Codex image tool); since 2026-12-10 the fallback is `chrome-uto.jpg`, a Blender render of the chrome wordmark among rocks from the showreel. The prototype prompts live in the gitignored `output/imagegen/2026-09-29-brutalist-info/`.
 - **Data:** all copy still comes from `src/lib/studio.ts` and `src/lib/site.ts`.
 
 ## Update (2026-09-29): facts moved to /information/
