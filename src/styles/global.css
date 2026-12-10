@@ -383,7 +383,7 @@ html.vt-swapping a.chip:not([href="#"])::after {
    page opens from. They sit above the page and the header (.facts-nav is 30)
    but below the skip link (50), and the wordmark stands between them and the
    skip link. The wordmark stays hidden until the runtime has masked and
-   placed it (data-opening). While the opening runs nothing takes clicks (the
+   placed it (data-opening). Most controls wait while the opening runs (the
    O and the date chip open the clock, which measures the O). The scroll is
    not locked; the first scroll ends the opening. */
 html.opening-live body {

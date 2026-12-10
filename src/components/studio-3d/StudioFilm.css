@@ -273,6 +273,11 @@ button.chip[aria-pressed="true"] {
   outline-offset: -3px;
 }
 
+/* The opening covers still block clicks on the covered part of the photo. */
+html.opening-live .film__hero {
+  pointer-events: auto;
+}
+
 /* The way in: set large, like the scene chips, with an arrow. */
 .film__cue {
   position: absolute;
@@ -297,16 +302,6 @@ button.chip[aria-pressed="true"] {
 .film__hero:hover .film__cue-arrow {
   translate: 0.22em 0;
 }
-/* The model is still on its way: the arrow keeps walking. */
-.film__hero[data-busy="true"] .film__cue-arrow {
-  animation: film-walk 900ms ease-in-out 250ms infinite;
-}
-@keyframes film-walk {
-  50% {
-    translate: 0.45em 0;
-  }
-}
-
 /* The photo's second copy, on the stage. The component pins it to its place
    in the room while the camera leaves; its edges soften as it fades, so it
    never reads as a rectangle in the model. */

@@ -108,7 +108,6 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
   // The stage is a download of about 4 MB: on the homepage it waits until
   // the visitor shows interest in the hero.
   const [wanted, setWanted] = useState(!entry);
-  const [busy, setBusy] = useState(false);
   const shown = useRef<ScenarioId>("tag");
   const { host, stage, status, scenario, setScenario } = useStage(
     { scenario: "tag", view: shots.tag.pose },
@@ -243,9 +242,10 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
     const box = frame.current?.getBoundingClientRect();
     const image = frame.current?.querySelector("img");
     const element = host.current;
-    if (!box || !image || !element || !hero) return null;
+    if (!box?.width || !box.height || !image || !element || !hero) return null;
     const width = element.clientWidth;
     const height = element.clientHeight;
+    if (!width || !height) return null;
     const aspect = hero.width / hero.height;
     const [x = "50%", y = "50%"] = getComputedStyle(image)
       .objectPosition.split(" ")
@@ -343,21 +343,21 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
     });
   }
 
-  /** Waits for the stage and the photo's second copy. False when the stage failed. */
-  async function ready(id: number) {
-    setWanted(true);
-    while (statusNow.current === "loading" || !copy.current) {
-      await new Promise((resolve) => setTimeout(resolve, 40));
-      // Another run, a step back or the page going away ends the wait.
-      if (run.current !== id) return false;
-    }
-    if (statusNow.current !== "ready") return false;
-    await copy.current.decode().catch(() => {});
-    return true;
+  /** The inline tour needs the model and the stage's copy of the photo. */
+  function entrance() {
+    const photo = copy.current;
+    if (
+      statusNow.current !== "ready" ||
+      !stage.current ||
+      !photo?.complete ||
+      !photo.naturalWidth
+    )
+      return null;
+    return measure(shots.tag);
   }
 
   /** Photo → film. */
-  async function enter(push: boolean) {
+  async function enter(clicked?: Way) {
     if (phaseNow.current === "leaving") {
       // Forward again before the way back began: the film stays, on the
       // scene it was on.
@@ -373,20 +373,13 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
       if (heading.current === "in") return;
       // Turned around on the way back: carry on forwards from here.
     } else if (phaseNow.current === "photo") {
-      const id = ++run.current;
-      setBusy(true);
-      const ok = await ready(id);
-      setBusy(false);
-      if (run.current !== id) return;
-      if (!ok) {
-        // No WebGL, or the files did not come: the 3D page has a still.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full document load, like every navigation on this site
-        window.location.href = FILM;
+      path.current = clicked ?? entrance();
+      if (!path.current) {
+        // Forward already selected the tour URL. Open its standalone page in
+        // that history entry if the inline transition can no longer run.
+        window.location.reload();
         return;
       }
-      if (run.current !== id) return;
-      path.current = measure(shots.tag);
-      if (!path.current || !stage.current) return;
       shown.current = "tag";
       turn.current = { azimuth: 0, elevation: 0 };
       setScenario("tag", 0);
@@ -399,7 +392,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
     restoration.current ??= history.scrollRestoration;
     history.scrollRestoration = "manual";
     heading.current = "in";
-    if (push) history.pushState({ film: true }, "", FILM);
+    if (clicked) history.pushState({ film: true }, "", FILM);
     homeTitle.current ??= document.title;
     document.title = `${FILM_TITLE} | ${homeTitle.current}`;
     if (!(await play(ARRIVE))) return;
@@ -421,12 +414,6 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
   async function leave() {
     // Read before the controls go: focus returns to the hero at the end.
     const focused = film.current?.contains(document.activeElement);
-    if (phaseNow.current === "photo") {
-      // Back while the stage was still loading: the click is taken back.
-      run.current++;
-      setBusy(false);
-      return;
-    }
     if (phaseNow.current === "film") {
       const id = ++run.current;
       const shot = current();
@@ -464,20 +451,29 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
   }
 
   function onHeroClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    // A modified click opens the 3D page in its own tab; with reduced motion
-    // the link is followed as it is, a plain change of page.
+    // A modified click keeps its browser behaviour. During the opening or
+    // with reduced motion the link opens the standalone page.
     if (
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
-      reducedMotion()
+      reducedMotion() ||
+      document.documentElement.classList.contains("opening")
     )
       return;
-    event.preventDefault();
     // A second press while the way in plays must not add a history entry.
-    if (phaseNow.current === "photo") void enter(true);
+    if (phaseNow.current !== "photo" || heading.current === "in") {
+      event.preventDefault();
+      return;
+    }
+    // Let the link open the tour if the model is still loading. The tour page
+    // has a poster to show while its stage starts.
+    const start = entrance();
+    if (!start) return;
+    event.preventDefault();
+    void enter(start);
   }
 
   // For looking at one moment of the way while working on it.
@@ -520,7 +516,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
   useEffect(() => {
     if (!entry) return;
     const onPop = () => {
-      if (window.location.pathname === FILM) void walk.current.enter(false);
+      if (window.location.pathname === FILM) void walk.current.enter();
       else if (window.location.pathname === HOME) void walk.current.leave();
     };
     window.addEventListener("popstate", onPop);
@@ -700,7 +696,6 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           className="film__hero"
           href={FILM}
           ref={frame}
-          data-busy={busy}
           aria-label="Studio Tour starten"
           onClick={onHeroClick}
           onPointerEnter={() => setWanted(true)}

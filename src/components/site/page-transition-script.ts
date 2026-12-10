@@ -126,6 +126,11 @@ function navChips() {
 window.addEventListener("pageswap", function (e) {
   if (!e.viewTransition || !e.activation) return;
   var path = new URL(e.activation.entry.url).pathname;
+  // Keep the homepage's tour link clickable as soon as the photo is shown.
+  if (path === "/") {
+    e.viewTransition.skipTransition();
+    return;
+  }
   document.documentElement.classList.add("vt-page", "vt-swapping");
   navChips().forEach(function (a) {
     var href = a.getAttribute("href");
@@ -157,6 +162,10 @@ window.addEventListener("pageshow", function (e) {
 // reel's edges in viewport space (see vt-edges in global.css).
 window.addEventListener("pagereveal", function (e) {
   if (!e.viewTransition) return;
+  if (window.location.pathname === "/") {
+    e.viewTransition.skipTransition();
+    return;
+  }
   var root = document.documentElement;
   root.classList.add("vt-page");
   e.viewTransition.finished.finally(function () {
