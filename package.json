@@ -31,7 +31,7 @@
     "@payloadcms/ui": "4.0.0-beta.5",
     "cross-env": "10.1.0",
     "graphql": "^16.8.1",
-    "motion": "^12.40.0",
+    "motion": "^15.0.2",
     "next": "16.5.1",
     "payload": "4.0.0-beta.5",
     "react": "19.3.1",
@@ -50,7 +50,7 @@
     "prettier": "^3.10.2",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "^4.1.7"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24.22.1"
