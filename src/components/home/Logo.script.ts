@@ -13,6 +13,16 @@ import {
 // the class a little earlier so the two never fight.
 const OPENING_GUARD_MS = 1500;
 
+// iOS Safari draws the page on below the viewport, behind its floating
+// toolbar, down to the foot of the screen. This is how far, so the bottom
+// cover can leave through that strip too. Only a phone's browser reports the
+// whole screen as its outer height; on a desktop the difference is the
+// browser's own frame, which shows no page.
+const screenFoot = () =>
+  window.matchMedia("(hover: none) and (pointer: coarse)").matches
+    ? Math.max(0, window.outerHeight - window.innerHeight)
+    : 0;
+
 export function initLogo(): () => void {
   const ac = new AbortController();
   const { signal } = ac;
@@ -218,6 +228,7 @@ export function initLogo(): () => void {
         glyphs: glyphs.length,
         target,
         viewportHeight: window.innerHeight,
+        foot: screenFoot(),
         home: logo.getBoundingClientRect().top,
         ink,
         start: startShare(ink, target, totalAt(0)),
