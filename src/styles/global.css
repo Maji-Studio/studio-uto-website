@@ -448,9 +448,12 @@ html.opening:not(.opening-live) .logo:not([data-opening]) {
   animation: opening-show 0s linear 2s forwards;
 }
 
+/* bottom: 0 takes the touch cover's extra length back, so a hidden cover
+   leaves no empty room to scroll into. */
 @keyframes opening-lift {
   to {
     visibility: hidden;
+    bottom: 0;
   }
 }
 
