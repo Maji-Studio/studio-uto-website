@@ -28,7 +28,7 @@ it("ships the complete content snapshot with existing, uniquely named image file
     "Matthias Kappeler",
   ]);
   expect(siteSettings.beteiligte).toHaveLength(12);
-  expect(images).toHaveLength(22);
+  expect(images).toHaveLength(21);
   const filenames = images.map(({ path }) => path.split("/").at(-1));
   expect(new Set(filenames).size).toBe(images.length);
   for (const image of images) {

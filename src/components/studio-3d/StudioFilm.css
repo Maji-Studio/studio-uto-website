@@ -238,17 +238,20 @@ button.chip[aria-pressed="true"] {
 }
 
 /* The hero's frame: the photo fills the rest of the first screen, never
-   taller than its own 3:2. --studio-sheet-above is the homepage's measure of
-   the wordmark and header above it, --studio-sheet-peek the room it leaves
-   below the photo for the first content (StudioSheet.css). */
+   taller than its own 3:2 and never flatter than 21:9, so a short, wide
+   window still shows the room; there the photo runs past the first screen.
+   --studio-sheet-above is the homepage's measure of the wordmark and header
+   above it, --studio-sheet-peek the room it leaves below the photo for the
+   first content (StudioSheet.css). The photo and the cue share one cell. */
 .film__hero {
   position: relative;
-  display: block;
+  display: grid;
 }
 .film__hero img {
+  grid-area: 1 / 1;
   width: 100%;
   height: clamp(
-    360px,
+    max(360px, 42.857vw),
     calc(
       100svh - var(--studio-sheet-above, 240px) - var(--studio-sheet-peek, 0px)
     ),
@@ -278,11 +281,16 @@ html.opening-live .film__hero {
   pointer-events: auto;
 }
 
-/* The way in: set large, like the scene chips, with an arrow. */
+/* The way in: set large, like the scene chips, with an arrow. It sits at the
+   photo's bottom left, and stays on screen while the photo's bottom is below
+   the first screen. */
 .film__cue {
-  position: absolute;
-  left: var(--page-pad);
+  position: sticky;
   bottom: var(--page-pad);
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 var(--page-pad) var(--page-pad);
   gap: 0.5em;
   min-height: 0;
   padding: 0.24em 0.45em 0.28em 0.32em;

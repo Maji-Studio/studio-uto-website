@@ -55,9 +55,10 @@ export const sections: SeedSection[] = [
     ],
   },
   {
+    // The floor plan is out until the corrected drawing exists; the anchor
+    // stays, since the homepage intro and Facts read the section by it.
     anchor: "grundriss",
-    title: "Grundriss und Ausstattung",
-    navLabel: "Ausstattung",
+    title: "Ausstattung",
     blocks: [
       {
         label: "Im Studio",
@@ -68,13 +69,6 @@ export const sections: SeedSection[] = [
         label: "Auf Anfrage",
         lines:
           "Spiegel (Make-up)\nKleiderständer mit Kleiderbügeln\nGarderobe mit Trennwänden im Raum",
-      },
-      {
-        label: "Grundriss",
-        figure: {
-          path: "src/assets/studio/grundriss.png",
-          alt: "Grundriss des 3. Stocks: Studio Uto, WC, Treppenhaus und Warenlift. Der Vorraum gehört nicht zum Studio.",
-        },
       },
       {
         label: "Bilder",
