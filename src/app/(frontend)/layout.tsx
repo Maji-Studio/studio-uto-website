@@ -64,7 +64,8 @@ const logoRestore = `
  * haze palette sit behind the page). Every later page, reloads and
  * back/forward included, finds the flag and plays nothing, so those keep the
  * view-transition reel. The first key press calls it off, so nobody tabs
- * through a covered page, and so does leaving the page, so the back/forward
+ * through a covered page; so does the first scroll, wheel or touch drag (the
+ * scroll is never locked); and so does leaving the page, so the back/forward
  * cache never keeps a covered one. The flag is set whether or not the opening plays: a
  * reduced-motion visitor does not get it later in the session either. If
  * sessionStorage is unavailable, nothing plays.
@@ -91,6 +92,9 @@ const openingGate = `
             root.classList.remove("opening", "opening-live");
           };
           addEventListener("keydown", off, { once: true, capture: true });
+          ["scroll", "wheel", "touchmove"].forEach(function (type) {
+            addEventListener(type, off, { once: true, passive: true });
+          });
           addEventListener("pagehide", off, { once: true });
         } catch (e) {}
       })();

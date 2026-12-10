@@ -390,6 +390,10 @@ html.opening-live body {
   pointer-events: none;
 }
 
+html.opening-live .skip-link {
+  pointer-events: auto;
+}
+
 html.opening::before,
 html.opening::after {
   content: "";

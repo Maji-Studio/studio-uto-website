@@ -252,15 +252,6 @@ export function initLogo(): () => void {
       // the page is uncovered shortly after the opening should have ended.
       deadline = window.setTimeout(finishOpening, OPENING_MS + 600);
       root.classList.add("opening-live"); // calls off the CSS fail-safe
-      // Nothing locks the scroll (a lock would move the page sideways where
-      // scrollbars take up room): the first scroll ends the opening instead.
-      window.addEventListener(
-        "scroll",
-        () => {
-          if (opening) finishOpening();
-        },
-        { once: true, passive: true, signal },
-      );
       try {
         apply(openingFrame(0, metrics));
       } catch {
@@ -271,9 +262,11 @@ export function initLogo(): () => void {
       const t0 = performance.now();
       const step = (now: number) => {
         const f = openingFrame(now - t0, metrics);
-        // Done, or called off from outside (the head script drops the class
+        // Done, or called off from outside: the head script drops the class
         // on the first key press, so keyboard users are not left tabbing
-        // through a covered page).
+        // through a covered page, and on the first scroll. Nothing locks the
+        // scroll; a lock would move the page sideways where scrollbars take
+        // up room.
         if (f.done || !root.classList.contains("opening")) {
           finishOpening();
           return;
