@@ -104,7 +104,9 @@ function run(
       ...process.env,
       PATH: `${root}/bin:${process.env.PATH}`,
       STUDIO_UTO_ROOT: root,
-      HEALTH_TIMEOUT: "1",
+      // Bash SECONDS is rounded down. A one-second budget can expire
+      // between the two successful probes on a busy runner.
+      HEALTH_TIMEOUT: env.FAIL_HEALTH === "all" ? "1" : "3",
       HEALTH_INTERVAL: "0.1",
       KEEP_RELEASES: "2",
       ...env,
