@@ -1,11 +1,12 @@
 /*
  * Hero: the first studio photo edge to edge, filling the first screen short
- * of a peek, never taller than the photo's own 3:2. --studio-sheet-above is
- * the height of the wordmark and header above it. Measured: 240 px at 1440
- * and 768 wide, 270 px at 390 (the header chips wrap). Update it if the
- * header changes. --studio-sheet-peek is how much of the first screen is left
- * below the photo: enough for the gap and the first row of section-title
- * chips, so the page shows there is more below.
+ * of a peek, never taller than the photo's own 3:2 and never flatter than
+ * 21:9 (.film__hero, StudioFilm.css). --studio-sheet-above is the height of
+ * the wordmark and header above it. Measured: 240 px at 1440 and 768 wide,
+ * 270 px at 390 (the header chips wrap). Update it if the header changes.
+ * --studio-sheet-peek is how much of the first screen is left below the
+ * photo: enough for the gap and the first row of section-title chips, so the
+ * page shows there is more below.
  */
 .studio-sheet {
   --studio-sheet-above: 240px;
@@ -17,28 +18,10 @@
   margin-inline: calc(-1 * var(--page-pad));
 }
 
-.studio-sheet__hero .lb-thumb__image {
-  height: clamp(
-    360px,
-    calc(100svh - var(--studio-sheet-above) - var(--studio-sheet-peek)),
-    66.667vw
-  );
-  object-fit: cover;
-}
-
 @media (max-width: 720px) {
   .studio-sheet {
     --studio-sheet-above: 270px;
     --studio-sheet-peek: 150px;
-  }
-
-  /* A portrait-leaning crop, so the hero still fills the screen. */
-  .studio-sheet__hero .lb-thumb__image {
-    height: clamp(
-      360px,
-      calc(100svh - var(--studio-sheet-above) - var(--studio-sheet-peek)),
-      125vw
-    );
   }
 }
 
