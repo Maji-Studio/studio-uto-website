@@ -756,6 +756,7 @@ export default function StudioFilm({ hero }: { hero?: ContentImage }) {
           <CloseIcon />
         </button>
       ) : (
+        // eslint-disable-next-line @next/next/no-html-link-for-pages
         <a
           className="chip film__back"
           href={HOME}
