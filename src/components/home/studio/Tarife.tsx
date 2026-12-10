@@ -1,3 +1,4 @@
+import ChipLink from "@/components/site/ChipLink";
 import StaticImg from "@/components/site/StaticImg";
 import type { SiteSettings, StudioSection } from "@/lib/content/types";
 import { staticImages } from "@/lib/static-images";
@@ -51,9 +52,7 @@ export default function Tarife({ sections, settings }: Props) {
 
       <div className="tarife-foot">
         {priceBlock?.note && <p className="tarife-note">{priceBlock.note}</p>}
-        <a className="chip" href={mail} data-label="Jetzt anfragen">
-          Jetzt anfragen
-        </a>
+        <ChipLink href={mail} label="Jetzt anfragen" />
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import ChipLink from "@/components/site/ChipLink";
 import ContentImg from "@/components/site/ContentImg";
 import type { StudioSection } from "@/lib/content/types";
 
@@ -124,13 +125,9 @@ export default function Facts({
               <div className="facts-block">
                 <span className="chip facts-label">Raumansicht</span>
                 <div className="facts-block__main">
-                  <a
-                    className="chip"
-                    href="/studio-3d/"
-                    data-label="Studio Tour starten"
-                  >
-                    Studio Tour starten
-                  </a>
+                  <div className="facts-links">
+                    <ChipLink href="/studio-3d/" label="Studio Tour starten" />
+                  </div>
                 </div>
               </div>
             )}
@@ -165,16 +162,12 @@ export default function Facts({
                   {b.links.length > 0 && (
                     <div className="facts-links">
                       {b.links.map((l) => (
-                        <a
+                        <ChipLink
                           key={l.href}
-                          className="chip"
                           href={l.href}
-                          data-label={l.detail}
-                          target={l.external ? "_blank" : undefined}
-                          rel={l.external ? "noopener noreferrer" : undefined}
-                        >
-                          {l.detail}
-                        </a>
+                          label={l.detail}
+                          external={l.external}
+                        />
                       ))}
                     </div>
                   )}

@@ -54,11 +54,11 @@ export const staticImages = {
     width: 800,
     height: 739,
   },
-  chromeO: {
-    src: "/img/chromeO-1122.webp",
-    srcSet: "/img/chromeO-560.webp 560w, /img/chromeO-1122.webp 1122w",
-    width: 1122,
-    height: 1402,
+  chromeUto: {
+    src: "/img/chromeUto-1920.webp",
+    srcSet: "/img/chromeUto-960.webp 960w, /img/chromeUto-1920.webp 1920w",
+    width: 1920,
+    height: 1080,
   },
   studioImage1: {
     src: "/img/studioImage1-1080.webp",

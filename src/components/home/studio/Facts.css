@@ -119,6 +119,20 @@
   gap: var(--gap);
 }
 
+/* The link chips are set at the fact lines' size, like the tour cue
+   (.film__cue). The rising fill (::after) takes the same padding so its
+   label sits exactly over the resting one. */
+.facts-links .chip,
+.facts-links a.chip:not([href="#"])::after {
+  min-height: 0;
+  padding: 0.24em 0.45em 0.28em 0.32em;
+  font-size: var(--manifesto);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  /* A long label wraps inside the chip instead of widening the page. */
+  white-space: normal;
+}
+
 .facts-note {
   margin: 0;
   color: var(--color-muted);

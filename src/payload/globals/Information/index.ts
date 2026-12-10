@@ -4,6 +4,7 @@ import { authenticated } from "../../access/authenticated";
 import { navFields } from "../../fields/links";
 import { rowLabel } from "../../fields/RowLabel/config";
 import { revalidateGlobal } from "../../utilities/revalidate";
+import { validateSections } from "./sameAsTitle";
 
 export const Information: GlobalConfig = {
   slug: "information",
@@ -16,6 +17,7 @@ export const Information: GlobalConfig = {
       label: "Abschnitte",
       labels: { singular: "Abschnitt", plural: "Abschnitte" },
       type: "array",
+      validate: validateSections,
       admin: {
         initCollapsed: true,
         components: { RowLabel: rowLabel("section") },

@@ -12,18 +12,16 @@ import "./Intro.css";
 // outer bottom corners; T: full-width bar, centred stem; O: r6's rounded-rect
 // ring), extruded as a fat rounded tube; the morph blends the 2D fields with a
 // swell and a ripple so the metal flows rather than crossfades. Black fact
-// labels are scattered around and over it; each links to its section on
-// /information/ and, on hover, shows a small studio photo. Hovering the metal
-// itself hangs a studio photo off the cursor, cutting to the next one as the
-// pointer travels.
+// labels are scattered around and over it; each links to a page. Hovering the
+// metal itself hangs a studio photo off the cursor, cutting to the next one as
+// the pointer travels.
 
-// The hover peeks and the cursor preview are decorative, so their photos are
+// The cursor preview is decorative, so its photos are
 // bundled here (optimized once by scripts/optimize-static-images.ts) rather
 // than read from the content source.
 const {
   boden,
-  chromeO: fallback,
-  grundriss,
+  chromeUto: fallback,
   kaffeemaschine,
   mittagslicht,
   panorama,
@@ -138,7 +136,7 @@ export default function Intro({ sections, address, links, className }: Props) {
     [
       whole.L && whole.B && `${whole.L} × ${whole.B} m gesamt`,
       "grundriss",
-      grundriss,
+      boden,
       23,
       81,
       8,
@@ -150,7 +148,7 @@ export default function Intro({ sections, address, links, className }: Props) {
     [
       lift ? "Warenlift, 3. Stock" : undefined,
       "anfahrt",
-      grundriss,
+      kaffeemaschine,
       30,
       62,
       12,
@@ -208,7 +206,7 @@ export default function Intro({ sections, address, links, className }: Props) {
             className="intro__fallback"
             image={fallback}
             alt=""
-            sizes="(max-width: 720px) 80vw, 50vw"
+            sizes="100vw"
             loading="lazy"
           />
           <canvas
@@ -264,13 +262,6 @@ export default function Intro({ sections, address, links, className }: Props) {
                 rel={f.external ? "noopener noreferrer" : undefined}
               >
                 {f.label}
-                <StaticImg
-                  className="intro__peek"
-                  image={f.photo}
-                  alt=""
-                  sizes="280px"
-                  loading="lazy"
-                />
               </a>
             </li>
           ))}

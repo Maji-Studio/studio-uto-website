@@ -1,5 +1,6 @@
 import Logo from "@/components/home/Logo";
 import SiteHeader from "@/components/home/SiteHeader";
+import ChipLink from "@/components/site/ChipLink";
 import SiteFooter from "@/components/site/SiteFooter";
 import { getSiteSettings } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
@@ -27,14 +28,12 @@ export default async function TermsPage() {
 
       <article className="terms" aria-labelledby="terms-title">
         <h1 id="terms-title">{terms.title}</h1>
-        <a
-          className="chip terms__download"
+        <ChipLink
+          className="terms__download"
           href="/agb-studio-uto.pdf"
-          data-label={downloadLabel}
+          label={downloadLabel}
           download
-        >
-          {downloadLabel}
-        </a>
+        />
 
         <div className="terms__body">
           <details className="terms__contents">

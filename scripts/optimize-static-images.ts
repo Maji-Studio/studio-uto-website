@@ -67,8 +67,8 @@ const ENTRIES: Entry[] = [
     widths: [400, 800],
     lossless: true,
   },
-  // Intro: still shown before WebGL is up (50vw desktop, padded 18%)
-  { name: "chromeO", source: "studio/chrome-o.png", widths: [560, 1122] },
+  // Intro: the still that fills the footer stage until WebGL is up
+  { name: "chromeUto", source: "studio/chrome-uto.jpg", widths: [960, 1920] },
   // PageTransition reel
   { name: "studioImage1", source: "studio/image-1.jpg", widths: TRANSITION },
   { name: "studioImage2", source: "studio/image-2.jpg", widths: TRANSITION },
