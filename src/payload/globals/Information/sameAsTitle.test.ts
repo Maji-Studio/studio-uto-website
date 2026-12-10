@@ -29,6 +29,10 @@ it("accepts sections whose links say something else, or that have none", () => {
     ]),
   ).toBe(true);
   expect(validateSections(null)).toBe(true);
+  // Malformed input is left to the fields' own validation.
+  expect(
+    validateSections([{ title: "Buchung", blocks: [{ links: {} }, null] }]),
+  ).toBe(true);
 });
 
 it("the seed content never repeats a title in the button below it", () => {

@@ -3,7 +3,8 @@ interface SectionLike {
   blocks?: { links?: { detail?: string | null }[] | null }[] | null | undefined;
 }
 
-const norm = (s?: string | null) => (s ?? "").trim().toLocaleLowerCase("de");
+const norm = (s?: string | null) =>
+  (typeof s === "string" ? s : "").trim().toLocaleLowerCase("de");
 
 /**
  * The title of the first section that has a link reading exactly like the
@@ -13,11 +14,15 @@ const norm = (s?: string | null) => (s ?? "").trim().toLocaleLowerCase("de");
 export function sectionRepeatingItsTitle(
   sections: SectionLike[] | null | undefined,
 ): string | undefined {
-  return (sections ?? []).find(
+  // Runs before the fields below are validated, so nothing here may assume
+  // their shape.
+  const rows = <T>(value: T[] | null | undefined): T[] =>
+    Array.isArray(value) ? value.filter(Boolean) : [];
+  return rows(sections).find(
     ({ title, blocks }) =>
       norm(title) &&
-      (blocks ?? []).some((block) =>
-        (block.links ?? []).some((link) => norm(link.detail) === norm(title)),
+      rows(blocks).some((block) =>
+        rows(block.links).some((link) => norm(link.detail) === norm(title)),
       ),
   )?.title as string | undefined;
 }

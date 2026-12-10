@@ -7,7 +7,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
  */
 export function linkArrow(href: string, download = false): string {
   if (download) return "↓";
-  return /^[/#]/.test(href) ? "→" : "↗︎";
+  // "//host/…" is another site, not a path.
+  return /^(\/(?!\/)|#)/.test(href) ? "→" : "↗︎";
 }
 
 interface Props extends Omit<
