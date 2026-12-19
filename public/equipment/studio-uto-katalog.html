@@ -376,6 +376,7 @@ const ITEMS_FALLBACK = [
 ["Ecoflow Delta Max",65.00,"Akkus","","max. output 2400W, capacity 2016Wh"],
 ["Effektfilter Kit 82mm",15.00,"Filter","Filter rund","Linear Prism, 4+1 Prism, Double Split Prism, Three-Edge Prism, Hollow, Kaleidoscope"],
 ["Eizo CS2740",80.00,"Monitoring","",""],
+["ELC Pro HD 1000",60.00,"Licht","",""],
 ["ELC Pro HD 1000",60.00,"Blitz","",""],
 ["ELC Pro HD 500",40.00,"Blitz","",""],
 ["Filmklappe gross",8.00,"Kamera-Zubehör","",""],
@@ -398,6 +399,7 @@ const ITEMS_FALLBACK = [
 ["Friktionsarm (Magicarm)",3.00,"Befestigungsmaterial","","Manfrotto 244N"],
 ["Gegengewicht 4.3kg",3.00,"Bühne","","Manfrotto 023"],
 ["Gegengewicht 7kg",3.00,"Bühne","","Manfrotto 022"],
+["Gegengewicht 7kg",3.00,"Bühne","",""],
 ["GL Optics Leica R 135mm",180.00,"Objektive","EF, PL",""],
 ["GL Optics Leica R 19mm",180.00,"Objektive","EF, PL",""],
 ["GL Optics Leica R 24mm",180.00,"Objektive","EF, PL",""],
@@ -502,7 +504,7 @@ const ITEMS_FALLBACK = [
 ["Objektivadapter Poco Mofage L/E/RF → PL",30.00,"Objektive","Objektivadapter","mit VND Filter Option"],
 ["Objektivadapter TUNER Modul8 L2",45.00,"Objektive","Objektivadapter","emuliert K35 Look"],
 ["Octa 135cm Elinchrom Rotalux",18.00,"Lichtformer","","mit Bowens Speedring"],
-["Octa 135cm Elinchrom Rotalux (Blitz)",15.00,"Blitz-Lichtformer","","Speedring: Elinchrome oder Bowens"],
+["Octa 135cm Elinchrom Rotalux",15.00,"Blitz-Lichtformer","","Speedring: Elinchrome oder Bowens"],
 ["Octa 150cm Profoto",40.00,"Blitz-Lichtformer","","mit Profoto Speedring"],
 ["Octa 175cm Elinchrom Rotalux",70.00,"Blitz-Lichtformer","","mit Profoto Speedring"],
 ["Panasonic 24-105mm IS L",50.00,"Objektive","L","mit Zoom und Fokus Gearring"],
@@ -716,6 +718,11 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char => htmlEntiti
 const CART_STORAGE_KEY = 'studioUtoCart';
 let quantities = readCart();
 let cart = Object.create(null);
+const variants = new Map();
+const pending = new Map();
+const variant = item => variants.get(item);
+const itemKey = item => variant(item)?.key ?? item[0];
+const itemLabel = item => variant(item)?.label ?? item[0];
 
 function effectiveGroups(){
   // any category not covered by the explicit list above falls into a final "Weiteres" group,
@@ -775,7 +782,7 @@ function buildContent(filterTerm){
       bySub[key].sort((a,b)=> a.it[0].localeCompare(b.it[0], 'de-CH'));
       bySub[key].forEach(({it, idx})=>{
         const row = document.createElement('div'); row.className = "row";
-        const qtyInCart = cart[it[0]] ? cart[it[0]].qty : 0;
+        const qtyInCart = cart[itemKey(it)]?.qty ?? 0;
         row.innerHTML = `
           <div class="qty-step">
             <button class="qty-btn" data-idx="${idx}" data-d="-1" aria-label="Weniger">−</button>
@@ -800,7 +807,7 @@ function buildContent(filterTerm){
     btn.addEventListener('click', ()=>{
       const item = ITEMS[btn.getAttribute('data-idx')];
       const delta = parseInt(btn.getAttribute('data-d'));
-      const current = cart[item[0]] ? cart[item[0]].qty : 0;
+      const current = cart[itemKey(item)]?.qty ?? 0;
       setQty(item, current + delta);
     });
   });
@@ -814,9 +821,9 @@ function buildContent(filterTerm){
   highlightActiveSide();
 }
 
-// single source of truth for cart mutation, keyed by item name (stable across reloads/reorders)
+// The same key is used by catalogue rows, the drawer and local storage.
 function setQty(item, qty){
-  const key = item[0];
+  const key = itemKey(item);
   qty = Math.max(0, Math.floor(isNaN(qty) ? 0 : qty));
   if(qty <= 0){
     delete quantities[key];
@@ -849,17 +856,46 @@ function readCart(){
 }
 function restoreCart(){
   cart = Object.create(null);
-  Object.entries(quantities).forEach(([name, qty])=>{
-    const item = ITEMS.find(it => it[0] === name);
-    if(item) cart[name] = {qty, item};
-  });
+  variants.clear();
+  pending.clear();
+  const groups = new Map();
+  for(const item of ITEMS){
+    const name = item[0];
+    if(!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(item);
+  }
+  // Keep unique names compatible with old carts. Qualify duplicates by their
+  // category and description so that reordering or a price update is harmless.
+  for(const [name, group] of groups){
+    if(group.length < 2) continue;
+    for(const item of group){
+      const spec = item.slice(2).filter(Boolean).join(" · ");
+      const sameSpec = group.some(other=>other !== item && other.slice(2).filter(Boolean).join(" · ") === spec);
+      const details = sameSpec ? spec+" · "+chf(item[1])+"/Tag" : spec;
+      variants.set(item, {key:JSON.stringify([name, details]), details, label:name+" ("+details+")"});
+    }
+  }
+  const index = new Map(ITEMS.map(item=>[itemKey(item), item]));
+  for(const [key, qty] of Object.entries(quantities)){
+    const item = index.get(key);
+    if(item){
+      cart[key] = {qty, item};
+      continue;
+    }
+    // Never guess which variant an old name-only entry meant.
+    let name = key === "Octa 135cm Elinchrom Rotalux (Blitz)" ? "Octa 135cm Elinchrom Rotalux" : key;
+    if(key.startsWith("[")){
+      try{ name = JSON.parse(key)[0]; }catch(e){}
+    }
+    if(groups.has(name)) pending.set(key, groups.get(name));
+  }
 }
 function changeQty(key, delta){
   if(!cart[key]) return;
   setQty(cart[key].item, cart[key].qty + delta);
 }
 function clearCart(){
-  if(Object.keys(cart).length===0) return;
+  if(!pending.size && Object.keys(cart).length===0) return;
   if(!confirm('Liste wirklich löschen?')) return;
   quantities = Object.create(null);
   restoreCart();
@@ -892,19 +928,41 @@ function renderDrawer(){
   const drehtage = getDrehtage();
   const discountRate = getDiscountRate(drehtage);
   const dayWord = drehtage===1 ? 'Tag' : 'Tage';
-  document.getElementById('cartCount').textContent = keys.reduce((s,k)=>s+cart[k].qty,0);
+  body.replaceChildren();
+  let count = keys.reduce((s,k)=>s+cart[k].qty,0);
+  for(const [key, options] of pending){
+    const qty = quantities[key];
+    count += qty;
+    const prompt = document.createElement("div");
+    prompt.className = "d-group-label";
+    prompt.textContent = qty+" × "+options[0][0]+" · Variante wählen";
+    body.appendChild(prompt);
+    for(const item of [...options, null]){
+      const button = document.createElement("button");
+      button.className = "clear-link";
+      button.textContent = item ? (variant(item)?.details ?? item[2])+" · "+chf(item[1])+"/Tag" : "Entfernen";
+      button.onclick = ()=>{
+        delete quantities[key];
+        pending.delete(key);
+        if(item) setQty(item, (cart[itemKey(item)]?.qty ?? 0) + qty);
+        else { saveCart(); renderDrawer(); }
+      };
+      body.append(button, document.createElement("br"));
+    }
+  }
+  document.getElementById('cartCount').textContent = count;
   document.getElementById('totalLabel').textContent = `Geschätzt · ${drehtage} ${dayWord}`;
-  document.getElementById('clearCartBtn').disabled = keys.length===0;
+  document.getElementById('clearCartBtn').disabled = !count;
   const subtotalRow = document.getElementById('subtotalRow');
   const discountRow = document.getElementById('discountRow');
-  if(keys.length===0){
+  if(!count){
     body.innerHTML = `<div class="drawer-empty">Noch keine Positionen ausgewählt. Mit „+“ zu Meine Liste hinzufügen.</div>`;
     document.getElementById('totalVal').textContent = chf(0);
     subtotalRow.style.display = 'none'; discountRow.style.display = 'none';
     updateMailtoLink();
     return;
   }
-  let subtotal = 0; body.innerHTML = "";
+  let subtotal = 0;
   effectiveGroups().forEach(group=>{
     const groupKeys = keys.filter(key => group.cats.includes(cart[key].item[2]));
     if(groupKeys.length===0) return;
@@ -920,6 +978,7 @@ function renderDrawer(){
       row.innerHTML = `
         <div style="flex:1">
           <div class="d-name">${escapeHtml(it[0])}</div>
+          ${variant(it) ? '<small>'+escapeHtml(variant(it).details)+' · '+chf(it[1])+'/Tag</small>' : ''}
         </div>
         <div class="qty"><button data-key="${escapeHtml(key)}" data-d="-1">−</button><span>${qty}</span><button data-key="${escapeHtml(key)}" data-d="1">+</button></div>
         <div class="d-price mono">${num(lineTotal)}</div>
@@ -928,7 +987,7 @@ function renderDrawer(){
     });
   });
   const total = subtotal * (1 - discountRate);
-  if(discountRate > 0){
+  if(discountRate > 0 && !pending.size){
     subtotalRow.style.display = ''; discountRow.style.display = '';
     document.getElementById('subtotalVal').textContent = chf(subtotal);
     document.getElementById('discountLabel').textContent = `Mengenrabatt (${drehtage} ${dayWord})`;
@@ -936,7 +995,7 @@ function renderDrawer(){
   } else {
     subtotalRow.style.display = 'none'; discountRow.style.display = 'none';
   }
-  document.getElementById('totalVal').textContent = chf(total);
+  document.getElementById('totalVal').textContent = pending.size ? 'Variante wählen' : chf(total);
   body.querySelectorAll('.qty button').forEach(b=>{
     b.addEventListener('click', ()=> changeQty(b.getAttribute('data-key'), parseInt(b.getAttribute('data-d'))));
   });
@@ -987,8 +1046,8 @@ function mapRowsToItems(headers, dataRows){
   }
   return dataRows
     .map(r=>{
-      const rawPrice = (r[priceCol]||"").toString().replace(/[^0-9.,-]/g,'').replace(/'/g,'').replace(',','.');
-      const price = parseFloat(rawPrice);
+      const rawPrice = String(r[priceCol] ?? "").replace(/^\s*Fr\.\s*/i, "").replace(/[^0-9.,-]/g, "").replace(",", ".");
+      const price = rawPrice ? Number(rawPrice) : NaN;
       let cat = (r[catCol]||"").toString().trim();
       let sub = subCol ? (r[subCol]||"").toString().trim() : "";
       if(!sub && cat.includes(",")){
@@ -1041,11 +1100,14 @@ function loadFromSheet(){
         throw new Error(msg);
       }
       const cols = payload.table.cols.map(c => (c.label || c.id || "").toString().trim());
+      const priceCol = findCol(cols, ["price", "preis"]);
       const dataRows = payload.table.rows.map(row=>{
         const obj = Object.create(null);
         cols.forEach((colName, i)=>{
           const cell = row.c[i];
-          obj[colName] = cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : "";
+          obj[colName] = colName === priceCol && typeof cell?.v === "number"
+            ? cell.v
+            : (cell?.f ?? cell?.v ?? "");
         });
         return obj;
       });
@@ -1055,7 +1117,7 @@ function loadFromSheet(){
       restoreCart();
       // Only a successful live response can confirm an item was removed.
       Object.keys(quantities).forEach(name=>{
-        if(!cart[name]) delete quantities[name];
+        if(!cart[name] && !pending.has(name)) delete quantities[name];
       });
       refreshStats();
       buildContent(document.getElementById('searchInput').value);
@@ -1160,7 +1222,7 @@ function runValidation(){
 
   // dates/Drehtage being wrong blocks every export path; a missing Projekttitel only blocks mailto
   const coreInvalid = !!(pickupErr || returnErr || drehtageErr);
-  const cartEmpty = Object.keys(cart).length === 0;
+  const cartEmpty = Object.keys(cart).length === 0 || pending.size > 0;
   document.getElementById('copyBtn').disabled = cartEmpty;
   document.getElementById('copyItemsBtn').disabled = cartEmpty;
 
@@ -1186,7 +1248,7 @@ function updateMailtoLink(){
 
 function buildExportText(forEmail){
   const keys = Object.keys(cart);
-  if(keys.length===0) return null;
+  if(!keys.length || pending.size) return null;
   const drehtage = getDrehtage();
   const dayWord = drehtage===1 ? 'Tag' : 'Tage';
   const projectTitle = document.getElementById('projectTitle').value.trim();
@@ -1211,7 +1273,7 @@ function buildExportText(forEmail){
       lines.push(group.label);
       groupKeys.forEach(key=>{
         const it = cart[key].item; const qty = cart[key].qty;
-        lines.push(`${qty}\t${it[0]}`);
+        lines.push(`${qty}\t${itemLabel(it)}`);
       });
     });
     return lines.join("\n");
@@ -1226,7 +1288,7 @@ function buildExportText(forEmail){
     groupKeys.forEach(key=>{
       const it = cart[key].item; const qty = cart[key].qty;
       const lineTotal = it[1]*qty*drehtage; total += lineTotal;
-      lines.push(`${qty}x  ${it[0]}  —  ${numTrim(it[1])}/Tag × ${drehtage} ${dayWord}  =  ${num(lineTotal)} CHF`);
+      lines.push(`${qty}x  ${itemLabel(it)}  —  ${numTrim(it[1])}/Tag × ${drehtage} ${dayWord}  =  ${num(lineTotal)} CHF`);
     });
   });
   lines.push("—".repeat(30));
@@ -1244,11 +1306,11 @@ function buildExportText(forEmail){
 
 // "Anzahl<TAB>Artikelname", one line per requested item, qty first — pastes directly as two
 // columns into a staging area in Mietmaterial 2026 next to a MATCH/INDEX-by-name formula,
-// matching by item name so header/blank rows in that sheet don't throw off row alignment.
+// Unique names still match directly. Qualify ambiguous names to avoid picking the first sheet row.
 function buildSheetPasteText(){
   const keys = Object.keys(cart);
-  if(keys.length===0) return null;
-  return keys.map(key => `${cart[key].qty}\t${cart[key].item[0]}`).join("\n");
+  if(!keys.length || pending.size) return null;
+  return keys.map(key => `${cart[key].qty}\t${itemLabel(cart[key].item)}`).join("\n");
 }
 
 function flashCopyButton(btn, getText){
